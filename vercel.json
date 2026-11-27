@@ -27,7 +27,7 @@
       }],
       "headers": [{
         "key": "Content-Security-Policy",
-        "value": "frame-ancestors 'self' https://comet-studio.vercel.app"
+        "value": "frame-ancestors 'self' https://comet-studio.vercel.app; script-src 'self' 'sha256-0T1lvVKdQIDr87VLHvvWTknpytu7xVkfZBtX7luARes='; script-src-attr 'none'; object-src 'none'; base-uri 'none'"
       }]
     },
     {
@@ -38,7 +38,7 @@
       }],
       "headers": [{
         "key": "Content-Security-Policy",
-        "value": "frame-ancestors 'self' https://comet-studio-git-feat-invita-e9b15a-zeddparispro-3146s-projects.vercel.app"
+        "value": "frame-ancestors 'self' https://comet-studio-git-feat-invita-e9b15a-zeddparispro-3146s-projects.vercel.app; script-src 'self' 'sha256-0T1lvVKdQIDr87VLHvvWTknpytu7xVkfZBtX7luARes='; script-src-attr 'none'; object-src 'none'; base-uri 'none'"
       }]
     }
   ]
