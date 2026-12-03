@@ -27,6 +27,8 @@ import EssentielTemplate from "./templates/EssentielTemplate.jsx";
 import SignatureTemplate from "./templates/SignatureTemplate.jsx";
 import PrestigeTemplate from "./templates/PrestigeTemplate.jsx";
 import PageLegale from "./components/shared/PageLegale.jsx";
+import SiteIndisponible from "./components/shared/SiteIndisponible.jsx";
+import useSiteHorsLigne from "./hooks/useSiteHorsLigne.js";
 import { CHEMIN_MENTIONS, CHEMIN_CONFIDENTIALITE } from "./config/legal.js";
 import "./styles/theme.css";
 import "./styles/legal.css";
@@ -87,6 +89,8 @@ export default function App() {
   const { avis } = useAvisSupabase(config.restaurantId);
   const { infos } = useInfosSupabase(config.restaurantId);
   const textes = useTextesSupabase(config.restaurantId);
+  // Mis hors ligne depuis le back-office (impayé) : false au moindre doute.
+  const horsLigne = useSiteHorsLigne(config.restaurantId);
   const onglets = ongletsSupabase || ongletsSheet;
   const configAvecMenu = onglets
     ? appliquerMenu(config, onglets, traductions)
@@ -123,6 +127,15 @@ export default function App() {
           mode={mode}
           onChangerTheme={setMode}
         />
+      </div>
+    );
+  }
+
+  // Site mis hors ligne : une page neutre, ni carte, ni photos, ni coordonnées.
+  if (horsLigne) {
+    return (
+      <div className="site" style={themeVars} data-theme={mode}>
+        <SiteIndisponible config={configFinal} />
       </div>
     );
   }

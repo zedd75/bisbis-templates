@@ -150,3 +150,36 @@
     padding-top: 40px;
   }
 }
+
+/* ============================================================
+   SITE MOMENTANÉMENT INDISPONIBLE (mis hors ligne depuis le
+   back-office). Même palette neutre que les pages légales : elle
+   fonctionne avec les trois modèles, clair ou sombre.
+   ============================================================ */
+.site-indisponible {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 32px 22px;
+  text-align: center;
+  background: var(--fond, var(--encre, #ffffff));
+  color: var(--texte, var(--creme, #1a1a1a));
+  font-family: var(--policeTexte, system-ui, sans-serif);
+}
+.site-indisponible__nom {
+  margin: 0;
+  font-family: var(--policeTitres, Georgia, serif);
+  font-size: 1.6rem;
+}
+.site-indisponible__titre {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.site-indisponible__texte {
+  margin: 0;
+  opacity: 0.85;
+}
