@@ -4,15 +4,21 @@
 import LienInterne from "../shared/LienInterne.jsx";
 import { lienReservation } from "../../utils/reservation.js";
 import { capaciteActive } from "../../utils/capacites.js";
+import useImageChargee from "../../hooks/useImageChargee.js";
+import { fondCss } from "../../utils/chargementImage.js";
 
 export default function PremiumHero({ config, t }) {
   const reservationUrl = lienReservation(config);
+  // Photo affichée seulement une fois chargée, en fondu (utils/chargementImage.js).
+  const photo = useImageChargee(config.images.hero);
   return (
-    <section
-      id="top"
-      className="phero"
-      style={{ backgroundImage: `url(${config.images.hero})` }}
-    >
+    <section id="top" className="phero">
+      <div
+        className="phero__fond"
+        data-charge={photo ? "oui" : "non"}
+        style={{ backgroundImage: fondCss(photo) }}
+        aria-hidden="true"
+      />
       <div className="phero__overlay" />
       <div className="phero__content phero__content--enter">
         <p className="phero__label">{t.hero.label}</p>

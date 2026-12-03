@@ -50,16 +50,10 @@ const config = {
   },
 
   images: {
-    hero: "https://placehold.co/1920x1080/0F1215/2a2a2a?text=+",
-    story1: "https://placehold.co/900x1100/1E2024/CAAF63?text=Salle",
-    story2: "https://placehold.co/900x1100/1E2024/CAAF63?text=Chef",
+    hero: "",
+    story1: "",
+    story2: "",
     galerie: [
-      "https://placehold.co/800x1000/1E2024/CAAF63?text=Salle",
-      "https://placehold.co/800x600/0F1215/CAAF63?text=Bar",
-      "https://placehold.co/800x600/1B3A2F/F4EDE1?text=Plat",
-      "https://placehold.co/800x1000/0F1215/CAAF63?text=Terrasse",
-      "https://placehold.co/800x600/1E2024/F4EDE1?text=Cocktail",
-      "https://placehold.co/800x1000/1B3A2F/CAAF63?text=Dessert",
     ],
   },
 

@@ -133,9 +133,30 @@ h3 {
   align-items: center;
   justify-content: center;
   text-align: center;
-  background-size: cover;
+  /* Fond sombre aux couleurs du site tant que la photo n'est pas arrivée :
+     le titre blanc reste lisible, et aucune image de remplacement n'apparaît. */
+  background-color: color-mix(in srgb, var(--primaire) 55%, #000);
   background-position: center;
+  overflow: hidden;
   padding: 20px;
+}
+/* La photo vit sur son propre calque : elle apparaît en fondu une fois
+   entièrement chargée (components/Hero.jsx, utils/chargementImage.js). */
+.hero__fond {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: inherit;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.hero__fond[data-charge="oui"] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__fond {
+    transition: none;
+  }
 }
 .hero__overlay {
   position: absolute;

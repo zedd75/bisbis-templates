@@ -53,7 +53,7 @@ const config = {
   // --- Section HERO (grande image d'accueil) ---------------
   hero: {
     // Remplacez par la vraie photo du client (ex: "/photos/salle.jpg")
-    image: "https://placehold.co/1600x900/154734/FDF8F0?text=Photo+d%27accueil",
+    image: "",
     titre: "Le Petit Marais",
     sousTitre: "Bistrot parisien, cuisine de saison au cœur du 3ᵉ",
   },
@@ -66,7 +66,7 @@ const config = {
       "classiques du bistrot avec des produits frais et de saison. Une " +
       "cuisine généreuse, une ardoise qui change chaque semaine, et " +
       "l'accueil chaleureux d'une équipe passionnée.",
-    image: "https://placehold.co/800x600/C9A24B/2A2A2A?text=Photo+du+chef",
+    image: "",
   },
 
   // --- MENU / La carte -------------------------------------

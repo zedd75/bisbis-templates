@@ -52,7 +52,7 @@ const config = {
 
   // --- Hero --------------------------------------------------
   hero: {
-    image: "https://placehold.co/1600x900/9A3B26/FAF6EF?text=Photo+d%27accueil",
+    image: "",
     titre: "Casa Palma",
     sousTitre: "Trattoria méditerranéenne : mezzés, pizzas et grillades au feu de bois",
   },
@@ -65,19 +65,13 @@ const config = {
       "pâtes fraîches, pizzas au feu de bois et grillades généreuses. Une " +
       "cuisine de produits frais, une terrasse ensoleillée et une équipe qui " +
       "reçoit comme à la maison.",
-    image: "https://placehold.co/800x600/E0A458/26221E?text=Photo+de+la+salle",
+    image: "",
   },
 
   // --- Galerie photos ----------------------------------------
   galerie: {
     titre: "En images",
     images: [
-      "https://placehold.co/800x600/9A3B26/FAF6EF?text=Salle",
-      "https://placehold.co/800x600/E0A458/26221E?text=Pizza",
-      "https://placehold.co/800x600/26221E/E0A458?text=Terrasse",
-      "https://placehold.co/800x600/9A3B26/FAF6EF?text=Mezz%C3%A9s",
-      "https://placehold.co/800x600/E0A458/26221E?text=Cocktail",
-      "https://placehold.co/800x600/26221E/E0A458?text=Dessert",
     ],
   },
 

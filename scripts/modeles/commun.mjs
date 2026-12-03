@@ -7,16 +7,16 @@
 //   nom, slug, restaurantId, slogan, adresse, telephone, email, instagram,
 //   primaire, secondaire, fond
 
-// Image de remplacement, aux couleurs du client : on voit tout de suite la
-// mise en page sans attendre les vraies photos.
-export function placeholder(d, texte, taille = "1600x900") {
-  const p = d.primaire.replace("#", "");
-  const f = d.fond.replace("#", "");
-  return `https://placehold.co/${taille}/${p}/${f}?text=${encodeURIComponent(texte)}`;
-}
+// PHOTOS : aucune image de remplacement. Les vraies photos viennent du
+// back-office ; tant qu'il n'y en a pas, le site montre sa couleur de fond.
+// Une image de remplacement (« Photo d'accueil », « 1920 × 1080 ») se voyait
+// une fraction de seconde à chaque chargement, avant la vraie photo.
 
+// Carte Google : vide sans adresse, plutôt qu'une carte du mot « vide ».
 export function mapsEmbed(adresse) {
-  return `https://maps.google.com/maps?q=${encodeURIComponent(adresse)}&output=embed`;
+  const a = String(adresse || "").trim();
+  if (!a) return "";
+  return `https://maps.google.com/maps?q=${encodeURIComponent(a)}&output=embed`;
 }
 
 // En-tete commun a tous les fichiers generes.

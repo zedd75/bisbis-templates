@@ -73,8 +73,10 @@ const slogan = await demander("Slogan / sous-titre", "Cuisine generreuse au coeu
 const primaire = await demander("Couleur principale (hex)", "#8B2E2E");
 const secondaire = await demander("Couleur d'accent (hex)", "#C9A24B");
 const fond = await demander("Couleur de fond (hex)", "#FDF8F0");
-const adresse = await demander("Adresse", "1 rue de Paris, 75001 Paris");
-const telephone = await demander("Telephone", "01 40 00 00 00");
+// Pas de valeur par defaut plausible : une fausse adresse ou un faux numero
+// finirait en ligne. Vide = a saisir dans le back-office (Infos & horaires).
+const adresse = await demander("Adresse (vide = a saisir dans le back-office)", "");
+const telephone = await demander("Telephone (vide = a saisir dans le back-office)", "");
 const email = await demander("Email du restaurant", "");
 const instagram = await demander("Instagram (URL, vide = masque)", "");
 if (!ferme) rl.close();

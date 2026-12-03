@@ -1,10 +1,9 @@
 // Modele SIGNATURE — une page, plus riche : galerie, onglets de carte, avis.
-import { entete, blocTheme, blocInfos, placeholder } from "./commun.mjs";
+import { entete, blocTheme, blocInfos } from "./commun.mjs";
 
 export const offre = "Signature";
 
 export function construire(d) {
-  const photo = (n) => placeholder(d, `Photo ${n}`);
   return `${entete(d, offre)}
 import { nourriture } from "./data/carte-auteuil.data.js";
 
@@ -20,7 +19,7 @@ const config = {
 ${blocTheme(d)}
 
   hero: {
-    image: "${placeholder(d, "Photo d'accueil")}",
+    image: "", // photo d'accueil : depuis le back-office
     titre: "${d.nom}",
     sousTitre: "${d.slogan}",
   },
@@ -30,20 +29,14 @@ ${blocTheme(d)}
     texte:
       "Presentez ici le restaurant en trois ou quatre phrases : son histoire, " +
       "sa cuisine, ce qui le rend unique. (Texte a personnaliser.)",
-    image: "${placeholder(d, "Photo de la salle")}",
+    image: "", // photo de la salle : depuis le back-office
   },
 
   // Galerie de repli. Les vraies photos viennent du back-office.
   galerie: {
     titre: "En images",
-    images: [
-      "${photo(1)}",
-      "${photo(2)}",
-      "${photo(3)}",
-      "${photo(4)}",
-      "${photo(5)}",
-      "${photo(6)}",
-    ],
+    // La galerie se remplit depuis le back-office (outil « Photos »).
+    images: [],
   },
 
   // Carte de repli. La vraie carte vient du back-office.

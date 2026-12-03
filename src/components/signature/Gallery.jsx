@@ -6,6 +6,7 @@
 //   - sinon config.galerie.images : la liste statique d'origine (repli).
 import { useState } from "react";
 import Reveal from "../shared/Reveal.jsx";
+import { urlAffichable } from "../../utils/chargementImage.js";
 
 export default function Gallery({ config }) {
   const { galerie } = config;
@@ -35,9 +36,10 @@ export default function Gallery({ config }) {
   );
 
   // Repli : la liste statique est convertie au même format que les sections.
-  const plates = (galerie.images || []).map((src) =>
-    typeof src === "string" ? { url: src, texte: "", position: null } : src
-  );
+  // Une entrée sans adresse est écartée (jamais d'image cassée).
+  const plates = (galerie.images || [])
+    .map((src) => (typeof src === "string" ? { url: src, texte: "", position: null } : src))
+    .filter((it) => urlAffichable(it?.url));
 
   return (
     <section id="galerie" className="section sgalerie">

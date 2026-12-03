@@ -4,13 +4,15 @@
 // (liste d'URL statiques). Chaque photo garde son texte positionné + lightbox.
 import { useState } from "react";
 import PageHeading from "../../components/premium/PageHeading.jsx";
+import { urlAffichable } from "../../utils/chargementImage.js";
 
 export default function GaleriePage({ config, t }) {
   const g = t.galerie;
   const sections = config.galerieSections || null;
-  const flat = (config.images.galerie || []).map((it) =>
-    typeof it === "string" ? { url: it, texte: "", position: null } : it
-  );
+  // Repli statique : une entrée sans adresse est écartée (jamais d'image cassée).
+  const flat = (config.images.galerie || [])
+    .map((it) => (typeof it === "string" ? { url: it, texte: "", position: null } : it))
+    .filter((it) => urlAffichable(it?.url));
   const [selection, setSelection] = useState(null);
 
   const grille = (photos) => (

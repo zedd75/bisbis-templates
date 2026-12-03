@@ -298,8 +298,27 @@
   text-align: center;
   padding: 100px 22px 60px;
   background-color: var(--encre);
-  background-size: cover;
   background-position: center;
+  overflow: hidden;
+}
+/* La photo vit sur son propre calque : elle apparaît en fondu une fois
+   entièrement chargée (PremiumHero.jsx, utils/chargementImage.js). Le
+   cadrage reste réglable sur .phero (background-position, hérité). */
+.phero__fond {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: inherit;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.phero__fond[data-charge="oui"] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .phero__fond {
+    transition: none;
+  }
 }
 .phero__overlay {
   position: absolute;

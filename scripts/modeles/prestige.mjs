@@ -8,12 +8,11 @@
 // Regle du bilingue, decidee sur le projet : « charpente en anglais, plats
 // en francais ». On traduit la navigation et les titres ; jamais les
 // intitules de plats.
-import { entete, mapsEmbed, placeholder } from "./commun.mjs";
+import { entete, mapsEmbed } from "./commun.mjs";
 
 export const offre = "Prestige";
 
 export function construire(d) {
-  const img = (t, taille) => placeholder(d, t, taille);
   return `${entete(d, offre)}
 import {
   nourriture,
@@ -57,16 +56,13 @@ const config = {
     policeTexte: "'Lato', sans-serif",
   },
 
-  // Images de repli. Les vraies viennent du back-office.
+  // Photos : toutes depuis le back-office (« Images du site » et « Photos »).
+  // Vide = la couleur de fond du site, jamais une image de remplacement.
   images: {
-    hero: "${img("Photo d'accueil", "1920x1080")}",
-    story1: "${img("Salle", "900x1100")}",
-    story2: "${img("Chef", "900x1100")}",
-    galerie: [
-      "${img("Photo 1", "1200x800")}",
-      "${img("Photo 2", "1200x800")}",
-      "${img("Photo 3", "1200x800")}",
-    ],
+    hero: "",
+    story1: "",
+    story2: "",
+    galerie: [],
   },
 
   reservationUrl: "",

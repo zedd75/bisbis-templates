@@ -1,5 +1,5 @@
 // Modele ESSENTIEL — une page unique, navigation par ancres.
-import { entete, blocTheme, blocInfos, placeholder } from "./commun.mjs";
+import { entete, blocTheme, blocInfos } from "./commun.mjs";
 
 export const offre = "Essentiel";
 
@@ -19,7 +19,7 @@ const config = {
 ${blocTheme(d)}
 
   hero: {
-    image: "${placeholder(d, "Photo d'accueil")}",
+    image: "", // photo d'accueil : depuis le back-office
     titre: "${d.nom}",
     sousTitre: "${d.slogan}",
   },
@@ -29,7 +29,7 @@ ${blocTheme(d)}
     texte:
       "Presentez ici le restaurant en trois ou quatre phrases : son histoire, " +
       "sa cuisine, ce qui le rend unique. (Texte a personnaliser.)",
-    image: "${placeholder(d, "Photo de la salle")}",
+    image: "", // photo de la salle : depuis le back-office
   },
 
   // Carte de repli. La vraie carte vient du back-office.

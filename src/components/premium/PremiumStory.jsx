@@ -2,6 +2,7 @@
 // en fondu au défilement. Piloté par des props : liste de blocs
 // { titre, texte, surtitre? } + liste d'images.
 import Reveal from "../shared/Reveal.jsx";
+import { urlAffichable } from "../../utils/chargementImage.js";
 
 export default function PremiumStory({ blocs, images }) {
   return (
@@ -16,7 +17,9 @@ export default function PremiumStory({ blocs, images }) {
             className={`pstory__row ${inverse ? "pstory__row--reverse" : ""}`}
           >
             <div className="pstory__media">
-              <img src={image} alt={bloc.titre} loading="lazy" />
+              {/* Sans photo, le cadre garde la couleur du site : jamais
+                  d'image cassée ni de rectangle de remplacement. */}
+              {urlAffichable(image) && <img src={image} alt={bloc.titre} loading="lazy" />}
             </div>
             <div className="pstory__text">
               <Reveal>
