@@ -78,6 +78,9 @@
 
 /* ---------- Matière plein écran ---------- */
 .relais-matiere { position: absolute; inset: 0; }
+/* En mode sombre, la photo de matière (souvent un marbre clair) est
+   assombrie : elle reste visible sans éblouir autour du panneau sombre. */
+.site[data-theme="sombre"] .relais-matiere { filter: brightness(.32) saturate(.8); }
 
 /* ---------- Accueil ---------- */
 .relais-accueil { position: relative; min-height: calc(100svh - 70px); display: grid; place-items: center; padding: 48px var(--r-marge); }
