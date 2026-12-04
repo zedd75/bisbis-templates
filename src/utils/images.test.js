@@ -46,6 +46,20 @@ describe("appliquerImages", () => {
     expect(appliquerImages(sans, { bandeau: "https://x/b.jpg" })).not.toHaveProperty("bandeau");
   });
 
+  it("la demo Bonne Pate recoit sa pizza, sa photo « la maison » et son bandeau", async () => {
+    const { default: config } = await import("../config/bonne-pate.config.js");
+    const c = appliquerImages(config, {
+      hero: "https://x/pizza.jpg", "cadrage.hero": "50% 40%",
+      apropos: "https://x/mains.jpg", bandeau: "https://x/four.jpg",
+    });
+    expect(c.hero.image).toBe("https://x/pizza.jpg");
+    expect(c.hero.cadrage).toBe("50% 40%");
+    expect(c.apropos.image).toBe("https://x/mains.jpg");
+    expect(c.bandeau.image).toBe("https://x/four.jpg");
+    // Aucune photo dans le code de la demo : tout vient du back-office.
+    expect([config.hero.image, config.apropos.image, config.bandeau.image]).toEqual(["", "", ""]);
+  });
+
   it("pose le point de cadrage d'une image, et seulement s'il est bien forme", () => {
     const base = { template: "essentiel", hero: {}, apropos: {} };
     const c = appliquerImages(base, { hero: "https://x/h.jpg", "cadrage.hero": "30% 20%", apropos: "https://x/a.jpg", "cadrage.apropos": "url(x)" });

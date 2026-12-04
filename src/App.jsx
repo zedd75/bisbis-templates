@@ -27,11 +27,13 @@ import palmaConfig from "./config/casa-palma.config.js";
 import doricConfig from "./config/le-doric.config.js";
 import mordsConfig from "./config/mords.config.js";
 import relaisConfig from "./config/relais-n7.config.js";
+import bonnePateConfig from "./config/bonne-pate.config.js";
 import EssentielTemplate from "./templates/EssentielTemplate.jsx";
 import SignatureTemplate from "./templates/SignatureTemplate.jsx";
 import PrestigeTemplate from "./templates/PrestigeTemplate.jsx";
 import MordsTemplate from "./templates/MordsTemplate.jsx";
 import RoutierTemplate from "./templates/RoutierTemplate.jsx";
+import BonnePateTemplate from "./templates/BonnePateTemplate.jsx";
 import PageLegale from "./components/shared/PageLegale.jsx";
 import SiteIndisponible from "./components/shared/SiteIndisponible.jsx";
 import useSiteHorsLigne from "./hooks/useSiteHorsLigne.js";
@@ -52,6 +54,7 @@ const CLIENTS = {
   doric: doricConfig,     // démo Premium
   mords: mordsConfig,     // démo Essentiel, design MORDS
   relais: relaisConfig,   // démo Signature, design relais routier
+  "bonne-pate": bonnePateConfig, // démo Essentiel, design carton à pizza
 };
 const parametre = new URLSearchParams(window.location.search).get("client");
 if (parametre && CLIENTS[parametre]) {
@@ -72,6 +75,7 @@ const TEMPLATES = {
 const DESIGNS = {
   mords: MordsTemplate,
   routier: RoutierTemplate,
+  "bonne-pate": BonnePateTemplate,
 };
 
 // ------------------------------------------------------------

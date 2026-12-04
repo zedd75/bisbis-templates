@@ -1,0 +1,245 @@
+/* DESIGN « CARTON À PIZZA » — tout est rangé sous .bonne pour ne rien
+   toucher aux autres sites. Deux encres sur un carton : la couleur de fond
+   en aplats (bleu cobalt dans la démo), la couleur principale pour le texte
+   géant et les pastilles (jaune), la couleur « carte » pour la carte
+   (blanc). Toutes viennent du thème de la config (--fond, --primaire,
+   --carte… posées par App.jsx) : un client garde ses propres couleurs. */
+.bonne {
+  --bp-cobalt: var(--fond, #1b2fa6);
+  --bp-jaune: var(--primaire, #ffd23f);
+  --bp-sur-jaune: var(--surPrimaire, #1b2fa6);
+  --bp-blanc: var(--carte, #ffffff);
+  --bp-sur-cobalt: var(--texte, #ffffff);
+  --bp-doux: var(--secondaire, #c9d0f5);
+  /* Texte sur le blanc et le jaune : l'encre bleue. */
+  --bp-encre: var(--surPrimaire, #1b2fa6);
+  --bp-encre-douce: color-mix(in srgb, var(--bp-encre) 82%, #000 18%);
+  --bp-trait: color-mix(in srgb, var(--bp-encre) 20%, transparent);
+  --bp-titre: var(--policeTitres, "Anybody", "Arial Narrow", sans-serif);
+  --bp-texte: var(--policeTexte, "Commissioner", system-ui, sans-serif);
+  --bp-marge: clamp(20px, 5vw, 64px);
+  --bp-sortie: cubic-bezier(.16, 1, .3, 1);
+  background: var(--bp-cobalt);
+  color: var(--bp-sur-cobalt);
+  font: 400 1.0625rem/1.6 var(--bp-texte);
+  -webkit-font-smoothing: antialiased;
+}
+.bonne ::selection { background: var(--bp-jaune); color: var(--bp-sur-jaune); }
+.bonne a { color: inherit; }
+.bonne :focus-visible { outline: 3px solid var(--bp-jaune); outline-offset: 3px; }
+.bonne .bp-maison :focus-visible, .bonne .bp-carte :focus-visible { outline-color: var(--bp-encre); }
+/* La feuille commune colore tous les titres avec --primaire : ici, chaque
+   section choisit sa couleur de titre. */
+.bonne h1, .bonne h2, .bonne h3 {
+  font-family: var(--bp-titre); font-weight: 900; text-transform: uppercase;
+  line-height: .9; margin: 0; letter-spacing: -.01em; color: inherit;
+  font-variation-settings: "wdth" 100; text-wrap: balance;
+}
+.bonne ul { list-style: none; margin: 0; padding: 0; }
+/* Le bandeau penché dépasse des bords : on le coupe sans barre de défilement. */
+.bonne main { overflow-x: clip; }
+.bonne section[id] { scroll-margin-top: 80px; }
+
+/* Photos : couleur de fond tant qu'elles ne sont pas arrivées, puis fondu. */
+.bonne [data-charge] {
+  background-color: color-mix(in srgb, var(--bp-cobalt) 80%, #fff 20%);
+  background-size: cover; background-position: center; transition: opacity .5s ease-out;
+}
+.bonne [data-charge="non"] { opacity: .6; }
+
+/* ---------- Annonce qui défile ---------- */
+.bp-annonce {
+  background: var(--bp-jaune); color: var(--bp-sur-jaune); overflow: hidden;
+  font: 800 .95rem/1 var(--bp-titre); text-transform: uppercase; letter-spacing: .04em;
+  font-variation-settings: "wdth" 110;
+}
+.bp-annonce__piste { display: flex; width: max-content; animation: bp-defile 28s linear infinite; }
+.bp-annonce:hover .bp-annonce__piste, .bp-annonce:focus-within .bp-annonce__piste { animation-play-state: paused; }
+.bp-annonce__piste > span { display: inline-flex; }
+.bp-annonce__morceau { display: inline-flex; align-items: center; gap: 22px; padding: 12px 22px 12px 0; white-space: nowrap; }
+.bp-annonce__morceau a { text-underline-offset: 3px; }
+.bp-annonce svg { width: 14px; height: 14px; flex: none; }
+@keyframes bp-defile { to { transform: translateX(-50%); } }
+
+/* ---------- En-tête ---------- */
+.bp-entete {
+  position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 22px;
+  padding: 12px var(--bp-marge); background: var(--bp-cobalt); border-bottom: 2px solid var(--bp-jaune);
+}
+.bonne .bp-entete__nom {
+  font: 900 1.5rem/1 var(--bp-titre); text-transform: uppercase; color: var(--bp-jaune);
+  text-decoration: none; font-variation-settings: "wdth" 120;
+  display: inline-flex; align-items: center; min-height: 44px;
+}
+.bp-entete__nom img { max-height: 44px; width: auto; display: block; }
+.bp-entete nav { display: flex; gap: 24px; margin-left: auto; }
+.bp-entete nav a {
+  text-decoration: none; font-weight: 700; font-size: .9rem; text-transform: uppercase;
+  letter-spacing: .06em; padding: 10px 0; text-underline-offset: 6px;
+}
+.bp-entete nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+
+/* ---------- Boutons ---------- */
+.bp-bouton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px;
+  padding: 0 22px; border-radius: 999px; font: 800 1rem/1 var(--bp-titre); text-transform: uppercase;
+  letter-spacing: .03em; font-variation-settings: "wdth" 110; text-decoration: none;
+  border: 2.5px solid var(--bp-jaune); white-space: nowrap;
+  transition: transform .15s var(--bp-sortie), background-color .2s, color .2s, border-color .2s;
+}
+.bp-bouton:active { transform: scale(.97); }
+.bp-bouton svg { width: 18px; height: 18px; flex: none; }
+.bonne .bp-bouton--plein { background: var(--bp-jaune); color: var(--bp-sur-jaune); }
+.bonne .bp-bouton--plein:hover { background: var(--bp-sur-cobalt); border-color: var(--bp-sur-cobalt); color: var(--bp-cobalt); }
+.bonne .bp-bouton--contour { color: var(--bp-jaune); }
+.bonne .bp-bouton--contour:hover { background: var(--bp-jaune); color: var(--bp-sur-jaune); }
+.bp-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* ---------- Accueil : l'aplat, le nom géant, la pizza qui tourne ---------- */
+.bp-accueil {
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center;
+  gap: clamp(24px, 4vw, 64px); min-height: calc(100svh - 110px);
+  padding: clamp(36px, 6vw, 80px) var(--bp-marge);
+}
+/* La taille du nom suit sa ligne la plus longue (--bp-lettres, posé par le
+   gabarit) et la largeur de sa colonne : un nom long tient aussi. */
+.bp-accueil__texte { container-type: inline-size; }
+.bonne .bp-accueil h1 {
+  color: var(--bp-jaune); line-height: .84; letter-spacing: -.02em;
+  font-size: min(15rem, calc(100cqi / (var(--bp-lettres, 5) * .78)));
+}
+.bp-accueil h1 span { display: block; transform-origin: 50% 100%; animation: bp-leve 1.1s var(--bp-sortie) both; }
+/* L'accent d'une majuscule (Â, É) a besoin d'air sous la première ligne. */
+.bp-accueil h1 span + span { margin-top: .08em; animation-delay: .14s; }
+/* La pâte lève : la largeur et la graisse gonflent, de bas en haut. */
+@keyframes bp-leve {
+  from { font-variation-settings: "wdth" 55; font-weight: 500; transform: scaleY(.55); }
+  to { font-variation-settings: "wdth" 100; font-weight: 900; transform: scaleY(1); }
+}
+.bp-accueil__accroche { margin: 26px 0 30px; max-width: 36ch; font-size: clamp(1.1rem, 1.6vw, 1.3rem); text-wrap: pretty; }
+
+.bp-four { position: relative; aspect-ratio: 1; width: min(100%, 520px); justify-self: center; }
+.bp-four__anneau { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--bp-jaune); }
+.bp-four__anneau text {
+  font: 800 15.5px/1 var(--bp-titre); text-transform: uppercase; letter-spacing: .32em;
+  font-variation-settings: "wdth" 120; fill: currentColor;
+}
+/* La pizza arrive de la pelle, puis tourne au défilement (gabarit). */
+.bp-four__pelle { position: absolute; inset: 9%; animation: bp-pelle .9s .35s var(--bp-sortie) both; }
+.bp-four__pizza { position: absolute; inset: 0; border-radius: 50%; }
+@keyframes bp-pelle { from { transform: translateX(40%) rotate(-50deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- La maison (aplat jaune) ---------- */
+.bp-section { padding: clamp(64px, 9vw, 120px) var(--bp-marge); }
+.bp-maison {
+  background: var(--bp-jaune); color: var(--bp-encre);
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 80px); align-items: center;
+}
+.bp-maison__photo { aspect-ratio: 4 / 5; border-radius: 24px; }
+.bonne .bp-maison [data-charge] { background-color: color-mix(in srgb, var(--bp-jaune) 80%, var(--bp-encre) 20%); }
+.bp-maison h2 { font-size: clamp(3rem, 8vw, 6rem); margin-bottom: 28px; }
+.bp-maison p { margin: 0 0 16px; max-width: 54ch; font-size: 1.15rem; }
+.bp-chiffres { display: flex; flex-wrap: wrap; gap: 28px 44px; margin-top: 34px; }
+.bp-chiffres strong { display: block; font: 900 clamp(2.6rem, 5vw, 3.6rem)/1 var(--bp-titre); font-variation-settings: "wdth" 70; }
+.bp-chiffres span { font-weight: 600; }
+
+/* ---------- Bandeau penché des noms de la carte ---------- */
+.bp-defilant {
+  background: var(--bp-cobalt); color: var(--bp-jaune); overflow: hidden; position: relative; z-index: 2;
+  transform: rotate(-2deg); margin: -18px -2%; width: 104%;
+  box-shadow: 0 14px 28px -14px rgba(0, 0, 0, .35);
+}
+.bp-defilant__piste { display: flex; width: max-content; animation: bp-defile 36s linear infinite; }
+.bp-defilant__piste > span { display: inline-flex; }
+.bp-defilant__mot {
+  display: inline-flex; align-items: center; gap: 28px; padding: 18px 28px 18px 0; white-space: nowrap;
+  font: 900 clamp(2.2rem, 5vw, 3.8rem)/1 var(--bp-titre); text-transform: uppercase; font-variation-settings: "wdth" 80;
+}
+.bp-defilant svg { width: .8em; height: .8em; flex: none; }
+
+/* ---------- La carte (le carton blanc) ---------- */
+.bp-carte { background: var(--bp-blanc); color: var(--bp-encre); }
+.bp-carte__bandeau { aspect-ratio: 21 / 8; border-radius: 24px; margin-bottom: clamp(40px, 6vw, 72px); }
+.bp-carte h2 { font-size: clamp(3rem, 9vw, 7rem); margin-bottom: 44px; }
+.bp-carte__colonnes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px clamp(32px, 6vw, 96px); }
+.bp-categorie h3 {
+  font-size: clamp(1.8rem, 3vw, 2.4rem); font-variation-settings: "wdth" 115;
+  padding-bottom: 12px; border-bottom: 3px solid var(--bp-encre); margin-bottom: 8px;
+}
+.bp-plat { display: grid; grid-template-columns: 1fr auto; gap: 4px 18px; padding: 16px 0; border-bottom: 1px solid var(--bp-trait); }
+.bp-plat__nom { font: 800 1.25rem/1.15 var(--bp-titre); text-transform: uppercase; font-variation-settings: "wdth" 105; }
+.bp-plat__desc { grid-column: 1; margin: 0; color: var(--bp-encre-douce); }
+/* Le prix, une pastille comme un autocollant sur la boîte. */
+.bp-plat__prix {
+  grid-row: 1 / span 2; grid-column: 2; align-self: start; min-width: 64px; padding: 8px 12px; border-radius: 999px;
+  background: var(--bp-jaune); color: var(--bp-sur-jaune); font: 900 1.15rem/1 var(--bp-titre);
+  text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap;
+  transition: transform .2s var(--bp-sortie);
+}
+.bp-plat:hover .bp-plat__prix { transform: rotate(-6deg) scale(1.06); }
+
+/* ---------- Infos (aplat) ---------- */
+.bp-infos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); }
+.bp-infos h2 { color: var(--bp-jaune); font-size: clamp(3rem, 8vw, 6rem); margin-bottom: 26px; }
+.bp-infos h3 { color: var(--bp-jaune); font-size: 1.5rem; font-variation-settings: "wdth" 115; margin: 30px 0 10px; }
+.bp-infos p { margin: 0 0 8px; }
+.bp-infos a { text-underline-offset: 4px; }
+.bp-infos .bp-actions { margin-top: 30px; }
+.bp-horaires li { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid color-mix(in srgb, var(--bp-sur-cobalt) 22%, transparent); }
+.bp-horaires li > span:first-child { font-weight: 700; white-space: nowrap; }
+.bp-horaires li > span:last-child { text-align: right; color: var(--bp-doux); font-variant-numeric: tabular-nums; }
+/* Chaque service d'un bloc : jamais « – 23 h » seul sur sa ligne. */
+.bp-services span { white-space: nowrap; }
+.bp-services span + span::before { content: " · "; }
+/* Le plan : sa fiche est blanche, son texte prend l'encre bleue. */
+.bp-plan { color: var(--bp-encre); }
+.bp-plan .cartepreview { min-height: 360px; border-radius: 24px; }
+
+/* ---------- Pied de page ---------- */
+.bp-pied {
+  padding: 28px var(--bp-marge) 40px; border-top: 2px solid var(--bp-jaune);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px;
+  color: var(--bp-doux); font-size: .9rem;
+}
+.bp-pied__nom { color: var(--bp-jaune); font: 900 1.4rem/1 var(--bp-titre); text-transform: uppercase; font-variation-settings: "wdth" 120; }
+.bp-pied__liens { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.bp-pied__liens a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 4px; }
+.bp-pied__legal { width: 100%; margin: 0; }
+
+/* ---------- Téléphone ---------- */
+@media (max-width: 860px) {
+  /* Le menu passe sur une seconde ligne de l'en-tête, sans tiroir latéral
+     (interdit sur téléphone) ; l'en-tête reste collé en haut. */
+  .bp-entete { flex-wrap: wrap; row-gap: 0; column-gap: 12px; padding-bottom: 0; }
+  .bonne .bp-entete__nom { font-size: 1.25rem; font-variation-settings: "wdth" 105; }
+  .bp-entete .bp-bouton { margin-left: auto; min-height: 44px; padding: 0 16px; font-size: .9rem; }
+  .bp-entete nav {
+    order: 10; flex: 0 0 calc(100% + 2 * var(--bp-marge)); margin: 8px calc(-1 * var(--bp-marge)) 0;
+    padding: 0 var(--bp-marge); gap: 22px; overflow-x: auto; scrollbar-width: none;
+    border-top: 1px solid color-mix(in srgb, var(--bp-sur-cobalt) 20%, transparent);
+  }
+  .bp-entete nav::-webkit-scrollbar { display: none; }
+  .bp-entete nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0; white-space: nowrap; }
+  .bp-accueil, .bp-maison, .bp-infos, .bp-carte__colonnes { grid-template-columns: minmax(0, 1fr); }
+  .bp-accueil { min-height: 0; padding-top: 28px; }
+  .bp-four { width: min(88%, 420px); }
+  .bp-carte__bandeau { aspect-ratio: 4 / 3; }
+  .bonne section[id] { scroll-margin-top: 124px; }
+}
+@media (max-width: 560px) {
+  .bp-services span { display: block; }
+  .bp-services span + span::before { content: none; }
+}
+@media (pointer: coarse) {
+  .bp-bouton { min-height: 52px; }
+  .bp-entete .bp-bouton { min-height: 44px; }
+  .bp-infos p a, .bp-plan .cartepreview__bouton, .bp-plan .cartepreview__lien { display: inline-flex; align-items: center; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bp-accueil h1 span, .bp-four__pelle { animation: none; }
+  .bp-annonce__piste, .bp-defilant__piste { animation: none; width: auto; flex-wrap: wrap; justify-content: center; }
+  .bp-annonce__piste > span[aria-hidden], .bp-defilant__copie { display: none; }
+  .bp-annonce__morceau + .bp-annonce__morceau, .bp-annonce svg { display: none; }
+  .bp-annonce__morceau { padding-right: 0; white-space: normal; text-align: center; }
+  .bp-bouton, .bp-plat__prix, .bonne [data-charge] { transition: none; }
+}
