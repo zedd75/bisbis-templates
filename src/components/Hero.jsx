@@ -13,7 +13,7 @@ export default function Hero({ config }) {
       <div
         className="hero__fond"
         data-charge={photo ? "oui" : "non"}
-        style={{ backgroundImage: fondCss(photo) }}
+        style={{ backgroundImage: fondCss(photo), backgroundPosition: config.hero.cadrage || undefined }}
         aria-hidden="true"
       />
       <div className="hero__overlay" />

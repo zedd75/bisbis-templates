@@ -100,7 +100,7 @@ function Accueil({ config }) {
       <div
         className="mords-accueil__photo"
         data-charge={photo ? "oui" : "non"}
-        style={{ backgroundImage: fondCss(photo) }}
+        style={{ backgroundImage: fondCss(photo), backgroundPosition: config.hero?.cadrage || undefined }}
         aria-hidden="true"
       />
       <div className="mords-accueil__contenu">
@@ -156,7 +156,7 @@ function APropos({ config }) {
       <div
         className="mords-apropos__photo"
         data-charge={photo ? "oui" : "non"}
-        style={{ backgroundImage: fondCss(photo) }}
+        style={{ backgroundImage: fondCss(photo), backgroundPosition: config.apropos?.cadrage || undefined }}
         aria-hidden="true"
       />
       <div>
@@ -167,14 +167,14 @@ function APropos({ config }) {
   );
 }
 
-function Bandeau({ image }) {
+function Bandeau({ image, cadrage }) {
   const photo = useImageChargee(image);
   if (!image) return null;
   return (
     <div
       className="mords-bandeau"
       data-charge={photo ? "oui" : "non"}
-      style={{ backgroundImage: fondCss(photo) }}
+      style={{ backgroundImage: fondCss(photo), backgroundPosition: cadrage || undefined }}
       aria-hidden="true"
     />
   );
@@ -197,7 +197,7 @@ function Carte({ config }) {
       {categories.length === 0 && <p>La carte sera bientôt disponible.</p>}
       <div className="mords-categories">
         {categories.map((c, i) => (
-          <FragmentCategorie key={c.nom} categorie={c} index={i} bandeau={i === 1 ? config.bandeau?.image : null} />
+          <FragmentCategorie key={c.nom} categorie={c} index={i} bandeau={i === 1 ? config.bandeau : null} />
         ))}
       </div>
     </section>
@@ -222,7 +222,7 @@ function FragmentCategorie({ categorie, index, bandeau }) {
           ))}
         </ul>
       </div>
-      {bandeau && <Bandeau image={bandeau} />}
+      {bandeau?.image && <Bandeau image={bandeau.image} cadrage={bandeau.cadrage} />}
     </>
   );
 }

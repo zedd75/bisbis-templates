@@ -45,4 +45,13 @@ describe("appliquerImages", () => {
     const sans = { template: "essentiel", hero: {}, apropos: {} };
     expect(appliquerImages(sans, { bandeau: "https://x/b.jpg" })).not.toHaveProperty("bandeau");
   });
+
+  it("pose le point de cadrage d'une image, et seulement s'il est bien forme", () => {
+    const base = { template: "essentiel", hero: {}, apropos: {} };
+    const c = appliquerImages(base, { hero: "https://x/h.jpg", "cadrage.hero": "30% 20%", apropos: "https://x/a.jpg", "cadrage.apropos": "url(x)" });
+    expect(c.hero.cadrage).toBe("30% 20%");
+    expect(c.apropos).not.toHaveProperty("cadrage");
+    expect(appliquerImages(base, { "cadrage.hero": "30% 20%" })).toBe(base);
+    expect(appliquerImages(base, { hero: "https://x/h.jpg", "cadrage.hero": "300% 20%" }).hero).not.toHaveProperty("cadrage");
+  });
 });

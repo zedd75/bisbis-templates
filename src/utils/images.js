@@ -9,6 +9,14 @@ export function appliquerImages(config, images) {
     return typeof x === "string" && x.trim() ? x.trim() : null;
   };
 
+  // Point de cadrage saisi dans le back-office : « X% Y% » seulement, sinon
+  // ignore (le site garde alors le centre).
+  const cadrage = (id) => {
+    const x = images[`cadrage.${id}`];
+    const m = typeof x === "string" ? x.match(/^(\d{1,3})% (\d{1,3})%$/) : null;
+    return m && Number(m[1]) <= 100 && Number(m[2]) <= 100 ? x : null;
+  };
+
   let out = config;
   if (v("logo")) out = { ...out, logo: v("logo") };
 
@@ -23,12 +31,14 @@ export function appliquerImages(config, images) {
     return out;
   }
 
-  // Essentiel et Signature : hero.image et apropos.image
-  if (v("hero")) out = { ...out, hero: { ...out.hero, image: v("hero") } };
-  if (v("apropos")) out = { ...out, apropos: { ...out.apropos, image: v("apropos") } };
+  // Essentiel et Signature : hero.image et apropos.image, avec leur point de
+  // cadrage (l'endroit que le site garde visible quand il recadre).
+  const poser = (id) => ({ image: v(id), ...(cadrage(id) ? { cadrage: cadrage(id) } : {}) });
+  if (v("hero")) out = { ...out, hero: { ...out.hero, ...poser("hero") } };
+  if (v("apropos")) out = { ...out, apropos: { ...out.apropos, ...poser("apropos") } };
   // Bandeau de la carte : seulement pour un design qui en a un (sa config
   // declare `bandeau`). Ailleurs, la cle est ignoree : aucun emplacement
   // n'est cree dans un site qui ne sait pas l'afficher.
-  if (v("bandeau") && out.bandeau) out = { ...out, bandeau: { ...out.bandeau, image: v("bandeau") } };
+  if (v("bandeau") && out.bandeau) out = { ...out, bandeau: { ...out.bandeau, ...poser("bandeau") } };
   return out;
 }

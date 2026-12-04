@@ -1,17 +1,17 @@
 // ============================================================
 //  FICHIER DE CONFIGURATION — démo du design « MORDS » (offre Essentiel)
 // ------------------------------------------------------------
-//  Restaurant FICTIF : smash burgers, Paris 11ᵉ. Les photos sont des images
-//  de démonstration générées, libres d'usage. Pour un vrai client, on part
+//  Restaurant FICTIF : smash burgers, Paris 11ᵉ. Pour un vrai client, on part
 //  de ce design avec SES photos et SES textes, jamais avec ceux-ci.
+//
+//  AUCUNE PHOTO ICI : toutes les images du site se posent depuis le
+//  back-office (logo, accueil, à propos, bandeau de la carte). Tant qu'un
+//  emplacement est vide, le site affiche sa couleur de fond.
 //
 //  Même forme de données que le modèle Essentiel : le back-office pilote la
 //  carte, les infos, les images (logo, accueil, à propos, bandeau), les
 //  textes, l'annonce et les boutons d'action.
 // ============================================================
-import accueil from "../assets/mords/accueil.webp";
-import aPropos from "../assets/mords/a-propos.webp";
-import bandeau from "../assets/mords/bandeau.webp";
 
 const plat = (nom, prix, desc) => ({ nom, prix, desc });
 
@@ -38,7 +38,7 @@ const config = {
   themeDefaut: "sombre",
 
   hero: {
-    image: accueil,
+    image: "",
     titre: "Mords",
     sousTitre: "Smash burgers écrasés minute, frites maison. Paris 11ᵉ.",
   },
@@ -50,11 +50,11 @@ const config = {
       "jusqu'à ce que les bords dentellent. Du cheddar affiné, des pickles " +
       "qu'on fait nous-mêmes, un pain brioché toasté au beurre. Rien de plus. " +
       "On ouvre à midi, on ferme quand il n'y a plus de viande.",
-    image: aPropos,
+    image: "",
   },
 
   // Photo large posée entre deux catégories de la carte.
-  bandeau: { image: bandeau },
+  bandeau: { image: "" },
 
   menu: {
     titre: "La carte",
