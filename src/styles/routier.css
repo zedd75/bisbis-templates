@@ -53,7 +53,7 @@
   background: color-mix(in srgb, var(--r-carte) 94%, transparent); backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--r-trait);
 }
-.relais .relais-entete__nom { font-family: var(--r-titre); font-size: 1.6rem; text-transform: uppercase; text-decoration: none; letter-spacing: .03em; }
+.relais .relais-entete__nom { font-family: var(--r-titre); font-size: 1.6rem; text-transform: uppercase; text-decoration: none; letter-spacing: .03em; display: inline-flex; align-items: center; min-height: 44px; }
 .relais-entete__nom img { max-height: 44px; width: auto; display: block; }
 .relais-entete nav { display: flex; gap: 22px; margin-left: auto; }
 .relais-entete nav a { text-decoration: none; font-weight: 600; font-size: .9rem; text-transform: uppercase; letter-spacing: .08em; padding: 10px 0; }
@@ -82,6 +82,9 @@
    assombrie : elle reste visible sans éblouir autour du panneau sombre. */
 .site[data-theme="sombre"] .relais-matiere { filter: brightness(.32) saturate(.8); }
 
+/* Un lien du menu amène la section sous l'en-tête collé, pas derrière. */
+.relais section[id] { scroll-margin-top: 80px; }
+
 /* ---------- Accueil ---------- */
 .relais-accueil { position: relative; min-height: calc(100svh - 70px); display: grid; place-items: center; padding: 48px var(--r-marge); }
 .relais-panneau {
@@ -96,8 +99,12 @@
 .relais-horaires-accueil { margin: 0 auto 28px; max-width: 400px; text-align: left; }
 .relais-horaires-accueil h2 { font-size: 1.3rem; text-align: center; margin-bottom: 8px; }
 .relais-horaires-accueil li, .relais-horaires li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dotted var(--r-trait); }
-.relais-horaires-accueil li span:first-child, .relais-horaires li span:first-child { font-weight: 700; }
-.relais-horaires-accueil li span:last-child, .relais-horaires li span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.relais-horaires-accueil li > span:first-child, .relais-horaires li > span:first-child { font-weight: 700; }
+.relais-horaires-accueil li > span:last-child, .relais-horaires li > span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+/* Le jour et chaque service restent d'un bloc : jamais « – 23 h » seul. */
+.relais-horaires-accueil li > span:first-child, .relais-horaires li > span:first-child { white-space: nowrap; }
+.relais-services span { white-space: nowrap; }
+.relais-services span + span::before { content: " · "; }
 .relais-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 .relais-actions--gauche { justify-content: flex-start; margin-top: 24px; }
 
@@ -166,12 +173,36 @@
 
 /* ---------- Téléphone ---------- */
 @media (max-width: 860px) {
-  .relais-entete nav { display: none; }
+  /* Le menu passe sur une seconde ligne de l'en-tête, qu'on fait glisser du
+     doigt comme les filtres de la galerie : toujours visible, sans tiroir
+     latéral (interdit sur téléphone). L'en-tête reste collé en haut. */
+  .relais-entete { flex-wrap: wrap; row-gap: 0; padding-bottom: 0; }
   .relais-entete .relais-bascule { margin-left: auto; }
+  .relais-entete nav {
+    order: 10; flex: 0 0 calc(100% + 2 * var(--r-marge)); margin: 6px calc(-1 * var(--r-marge)) 0;
+    padding: 0 var(--r-marge); gap: 16px; overflow-x: auto; scrollbar-width: none;
+    border-top: 1px solid var(--r-trait);
+  }
+  .relais-entete nav::-webkit-scrollbar { display: none; }
+  .relais-entete nav a {
+    flex: none; white-space: nowrap; display: inline-flex; align-items: center; min-height: 44px; padding: 0;
+    font-size: .82rem; letter-spacing: .05em;
+  }
+  .relais section[id] { scroll-margin-top: 124px; }
   .relais-maison, .relais-infos { grid-template-columns: minmax(0, 1fr); }
   .relais-galerie { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .relais-filtres, .relais-onglets { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
   .relais-filtres button, .relais-onglets button { white-space: nowrap; }
 }
-@media (pointer: coarse) { .relais-bouton { min-height: 52px; } }
+@media (max-width: 560px) {
+  .relais-services span { display: block; }
+  .relais-services span + span::before { content: none; }
+}
+@media (pointer: coarse) {
+  .relais-bouton { min-height: 52px; }
+  /* Au doigt : téléphone, email et liens du plan font 44 px de haut. */
+  .relais-infos p a, .relais-plan .cartepreview__bouton, .relais-plan .cartepreview__lien {
+    display: inline-flex; align-items: center; min-height: 44px;
+  }
+}
 @media (prefers-reduced-motion: reduce) { .relais-bouton, .relais [data-charge] { transition: none; } }

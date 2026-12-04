@@ -13,6 +13,7 @@ import useImageChargee from "../hooks/useImageChargee.js";
 import { fondCss } from "../utils/chargementImage.js";
 import { lienReservation } from "../utils/reservation.js";
 import { modeOppose } from "../utils/theme.js";
+import { servicesHoraires } from "../utils/horaires.js";
 import CarteGoogle from "../components/shared/CarteGoogle.jsx";
 import "../styles/routier.css";
 
@@ -57,6 +58,21 @@ function Borne({ borne }) {
       <span>{borne.haut}</span>
       <span>{borne.bas}</span>
     </span>
+  );
+}
+
+// Une ligne d'horaires : le jour à gauche, ses services à droite, chacun
+// d'un bloc. Sur un écran étroit, les services se rangent l'un sous
+// l'autre au lieu de se couper au milieu d'un horaire (routier.css).
+function LigneHoraire({ h }) {
+  const services = servicesHoraires(h.heures);
+  return (
+    <li>
+      <span>{h.jour}</span>
+      <span className="relais-services">
+        {services.length > 0 ? services.map((s, i) => <span key={i}>{s}</span>) : h.heures}
+      </span>
+    </li>
   );
 }
 
@@ -127,7 +143,7 @@ function Accueil({ config, reservation }) {
           <div className="relais-horaires-accueil">
             <h2>Horaires</h2>
             <ul>
-              {horaires.map((h) => <li key={h.jour}><span>{h.jour}</span><span>{h.heures}</span></li>)}
+              {horaires.map((h) => <LigneHoraire key={h.jour} h={h} />)}
             </ul>
           </div>
         )}
@@ -283,7 +299,7 @@ function Infos({ config, reservation }) {
           <>
             <h3>Horaires</h3>
             <ul className="relais-horaires">
-              {infos.horaires.map((h) => <li key={h.jour}><span>{h.jour}</span><span>{h.heures}</span></li>)}
+              {infos.horaires.map((h) => <LigneHoraire key={h.jour} h={h} />)}
             </ul>
           </>
         )}
