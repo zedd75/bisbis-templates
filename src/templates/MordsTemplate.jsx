@@ -39,7 +39,13 @@ function useTitreAjuste(ref, texte) {
     const titre = ref.current;
     if (!titre) return undefined;
     const ajuster = () => {
-      const largeur = titre.parentElement?.clientWidth || 0;
+      // Largeur UTILE du conteneur : clientWidth compte aussi ses marges
+      // intérieures, ce qui faisait dépasser la dernière lettre.
+      const parent = titre.parentElement;
+      const style = parent ? getComputedStyle(parent) : null;
+      const largeur = parent
+        ? parent.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)
+        : 0;
       titre.style.fontSize = "100px";
       const mesure = titre.getBoundingClientRect().width;
       if (!largeur || !mesure) return;
