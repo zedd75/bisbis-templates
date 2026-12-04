@@ -75,3 +75,15 @@ export function appliquerInfos(config, infos) {
     },
   };
 }
+
+// Le bloc « Nous trouver » n'a rien à montrer : ni téléphone, ni adresse,
+// ni métro, ni carte, ni horaires. Un site tout juste livré, dont le
+// restaurateur n'a pas encore saisi ses infos, n'affiche alors pas un bloc
+// vide (essai de livraison du 03/12).
+export function infosVides(infos) {
+  if (!infos) return true;
+  const rempli = (v) => typeof v === "string" && v.trim() !== "";
+  const horaires = Array.isArray(infos.horaires) ? infos.horaires.length > 0 : rempli(infos.horaires);
+  return !rempli(infos.telephone) && !rempli(infos.adresse) && !rempli(infos.metro)
+    && !rempli(infos.googleMapsEmbed) && !horaires;
+}

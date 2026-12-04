@@ -71,6 +71,7 @@ export default function PremiumNav({ config, t, lang, setLang, mode, onChangerTh
         </LienInterne>
 
         <nav className="pnav__links">
+          {t.nav.accueil && <LienInterne to="/" aria-current={pathname === "/" ? "page" : undefined}>{t.nav.accueil}</LienInterne>}
           <LienInterne to="/histoire">{t.nav.histoire}</LienInterne>
 
           {/* --- Menu déroulant "La carte" ---
@@ -152,6 +153,7 @@ export default function PremiumNav({ config, t, lang, setLang, mode, onChangerTh
       {/* --- Panneau mobile --- */}
       {burgerOuvert && (
         <nav className="pnav__mobile">
+          {t.nav.accueil && <LienInterne to="/" onClick={() => setBurgerOuvert(false)} aria-current={pathname === "/" ? "page" : undefined}>{t.nav.accueil}</LienInterne>}
           <LienInterne to="/histoire">{t.nav.histoire}</LienInterne>
           <LienInterne to="/carte">{t.nav.carte}</LienInterne>
           {actif("galerie") && (

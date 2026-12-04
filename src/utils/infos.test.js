@@ -3,7 +3,7 @@
 // téléphone dans le back-office sans que son site ne change : c'est
 // l'information la plus souvent mise à jour d'un site de restaurant.
 import { describe, it, expect } from "vitest";
-import { appliquerInfos, carteDepuisAdresse } from "./infos.js";
+import { appliquerInfos, carteDepuisAdresse, infosVides } from "./infos.js";
 
 const enBase = (extra = {}) => ({
   adresse: "9 rue Neuve, 75002 Paris",
@@ -148,5 +148,20 @@ describe("appliquerInfos : lien de reservation", () => {
   it("garde l'ancien lien si la colonne est ABSENTE", () => {
     const out = appliquerInfos(configTexte(), enBase({ reservation_url: null }));
     expect(out.reservationUrl).toBe("https://ancien-zenchef.com");
+  });
+});
+
+describe("infosVides", () => {
+  it("un site sans aucune info pratique n'a rien à afficher", () => {
+    expect(infosVides({ telephone: "", adresse: "", metro: "", googleMapsEmbed: "", horaires: [] })).toBe(true);
+    expect(infosVides({ telephone: " ", adresse: "", horaires: "" })).toBe(true);
+    expect(infosVides(undefined)).toBe(true);
+  });
+
+  it("une seule info suffit pour afficher le bloc", () => {
+    expect(infosVides({ telephone: "01 23 45 67 89" })).toBe(false);
+    expect(infosVides({ adresse: "3 rue d'Essai" })).toBe(false);
+    expect(infosVides({ horaires: [{ jour: "Lundi", heures: "Fermé" }] })).toBe(false);
+    expect(infosVides({ horaires: "Tous les jours, 12h-23h" })).toBe(false);
   });
 });

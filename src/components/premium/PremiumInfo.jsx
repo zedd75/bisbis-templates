@@ -2,10 +2,13 @@
 // La carte n'est chargée qu'au clic du visiteur (voir CarteGoogle).
 import Reveal from "../shared/Reveal.jsx";
 import CarteGoogle from "../shared/CarteGoogle.jsx";
+import { infosVides } from "../../utils/infos.js";
 
 export default function PremiumInfo({ config, t }) {
   const { infos } = config;
-  const tel = infos.telephone.replace(/\s/g, "");
+  // Rien de saisi : pas de bloc vide (voir infosVides).
+  if (infosVides(infos)) return null;
+  const tel = (infos.telephone || "").replace(/\s/g, "");
 
   return (
     <section id="acces" className="pinfos">
