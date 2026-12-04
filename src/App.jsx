@@ -26,10 +26,12 @@ import bistrotConfig from "./config/client.config.js";
 import palmaConfig from "./config/casa-palma.config.js";
 import doricConfig from "./config/le-doric.config.js";
 import mordsConfig from "./config/mords.config.js";
+import relaisConfig from "./config/relais-n7.config.js";
 import EssentielTemplate from "./templates/EssentielTemplate.jsx";
 import SignatureTemplate from "./templates/SignatureTemplate.jsx";
 import PrestigeTemplate from "./templates/PrestigeTemplate.jsx";
 import MordsTemplate from "./templates/MordsTemplate.jsx";
+import RoutierTemplate from "./templates/RoutierTemplate.jsx";
 import PageLegale from "./components/shared/PageLegale.jsx";
 import SiteIndisponible from "./components/shared/SiteIndisponible.jsx";
 import useSiteHorsLigne from "./hooks/useSiteHorsLigne.js";
@@ -49,6 +51,7 @@ const CLIENTS = {
   palma: palmaConfig,     // démo Signature
   doric: doricConfig,     // démo Premium
   mords: mordsConfig,     // démo Essentiel, design MORDS
+  relais: relaisConfig,   // démo Signature, design relais routier
 };
 const parametre = new URLSearchParams(window.location.search).get("client");
 if (parametre && CLIENTS[parametre]) {
@@ -68,6 +71,7 @@ const TEMPLATES = {
 // template de l'offre s'applique.
 const DESIGNS = {
   mords: MordsTemplate,
+  routier: RoutierTemplate,
 };
 
 // ------------------------------------------------------------

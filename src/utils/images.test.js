@@ -54,4 +54,11 @@ describe("appliquerImages", () => {
     expect(appliquerImages(base, { "cadrage.hero": "30% 20%" })).toBe(base);
     expect(appliquerImages(base, { hero: "https://x/h.jpg", "cadrage.hero": "300% 20%" }).hero).not.toHaveProperty("cadrage");
   });
+
+  it("pose le fond en matiere seulement pour un design qui en declare un", () => {
+    const avec = { template: "signature", design: "routier", hero: {}, apropos: {}, fond: { image: "" } };
+    const c = appliquerImages(avec, { fond: "https://x/marbre.jpg", "cadrage.fond": "50% 20%" });
+    expect(c.fond).toEqual({ image: "https://x/marbre.jpg", cadrage: "50% 20%" });
+    expect(appliquerImages({ template: "signature", hero: {}, apropos: {} }, { fond: "https://x/m.jpg" })).not.toHaveProperty("fond");
+  });
 });

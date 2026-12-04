@@ -1,0 +1,174 @@
+/* DESIGN « RELAIS ROUTIER » — tout est rangé sous .relais pour ne rien
+   toucher aux autres sites. Les couleurs viennent du thème de la config
+   (--primaire, --fond, --carte… posées par App.jsx), y compris en mode
+   sombre : un client qui prend ce design garde ses propres couleurs. */
+.relais {
+  --r-rouge: var(--primaire, #b3121f);
+  --r-sur-rouge: var(--surPrimaire, #fff);
+  --r-fond: var(--fond, #ece7df);
+  --r-carte: var(--carte, #fbf9f5);
+  --r-encre: var(--texte, #1d1b19);
+  --r-doux: var(--secondaire, #57524b);
+  --r-note: var(--note, var(--r-rouge));
+  --r-trait: color-mix(in srgb, var(--r-encre) 18%, transparent);
+  --r-titre: var(--policeTitres, "Gloock", Georgia, serif);
+  --r-corps: var(--policeTexte, "Karla", system-ui, sans-serif);
+  --r-marge: clamp(20px, 5vw, 64px);
+  background: var(--r-fond);
+  color: var(--r-encre);
+  font: 400 1.0625rem/1.6 var(--r-corps);
+  -webkit-font-smoothing: antialiased;
+}
+.relais ::selection { background: var(--r-rouge); color: var(--r-sur-rouge); }
+.relais a { color: inherit; }
+.relais :focus-visible { outline: 3px solid var(--r-rouge); outline-offset: 3px; }
+/* La feuille commune colore tous les titres avec --primaire : ici, les
+   titres sont à l'encre, le rouge est réservé aux catégories et aux filets. */
+.relais h1, .relais h2, .relais h3 {
+  color: inherit; font-family: var(--r-titre); font-weight: 400; text-transform: uppercase;
+  letter-spacing: .02em; line-height: 1.02; margin: 0; text-wrap: balance;
+}
+.relais ul { list-style: none; margin: 0; padding: 0; }
+
+/* Photos : couleur de fond tant qu'elles ne sont pas arrivées, puis fondu. */
+.relais [data-charge] {
+  background-color: color-mix(in srgb, var(--r-fond) 85%, var(--r-encre) 15%);
+  background-size: cover; background-position: center; transition: opacity .5s ease-out;
+}
+.relais [data-charge="non"] { opacity: .7; }
+
+/* ---------- Borne kilométrique ---------- */
+.relais-borne {
+  display: inline-grid; grid-template-rows: auto 1fr; width: 64px; height: 84px; flex: none;
+  border-radius: 32px 32px 6px 6px; overflow: hidden; border: 2px solid var(--r-encre);
+  background: var(--r-carte); text-align: center;
+}
+.relais-borne span:first-child { background: var(--r-rouge); color: var(--r-sur-rouge); font: 700 .95rem/1 var(--r-corps); padding: 12px 0 6px; letter-spacing: .04em; }
+.relais-borne span:last-child { font: 400 1.05rem/1 var(--r-titre); display: grid; place-items: center; }
+
+/* ---------- En-tête ---------- */
+.relais-entete {
+  position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 20px;
+  padding: 12px var(--r-marge);
+  background: color-mix(in srgb, var(--r-carte) 94%, transparent); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--r-trait);
+}
+.relais .relais-entete__nom { font-family: var(--r-titre); font-size: 1.6rem; text-transform: uppercase; text-decoration: none; letter-spacing: .03em; }
+.relais-entete__nom img { max-height: 44px; width: auto; display: block; }
+.relais-entete nav { display: flex; gap: 22px; margin-left: auto; }
+.relais-entete nav a { text-decoration: none; font-weight: 600; font-size: .9rem; text-transform: uppercase; letter-spacing: .08em; padding: 10px 0; }
+.relais-entete nav a:hover { color: var(--r-rouge); }
+.relais-bascule {
+  width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--r-trait);
+  background: transparent; color: var(--r-encre); display: grid; place-items: center; cursor: pointer;
+}
+.relais-bascule svg { width: 20px; height: 20px; }
+
+/* ---------- Boutons ---------- */
+.relais-bouton {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px;
+  border-radius: 4px; font: 700 .95rem/1 var(--r-corps); text-transform: uppercase; letter-spacing: .08em;
+  text-decoration: none; border: 2px solid var(--r-rouge); white-space: nowrap;
+  transition: background-color .2s, color .2s;
+}
+.relais .relais-bouton--plein { background: var(--r-rouge); color: var(--r-sur-rouge); }
+.relais .relais-bouton--plein:hover { background: var(--r-encre); border-color: var(--r-encre); color: var(--r-carte); }
+.relais .relais-bouton--contour { color: var(--r-rouge); }
+.relais .relais-bouton--contour:hover { background: var(--r-rouge); color: var(--r-sur-rouge); }
+
+/* ---------- Matière plein écran ---------- */
+.relais-matiere { position: absolute; inset: 0; }
+
+/* ---------- Accueil ---------- */
+.relais-accueil { position: relative; min-height: calc(100svh - 70px); display: grid; place-items: center; padding: 48px var(--r-marge); }
+.relais-panneau {
+  position: relative; z-index: 1; width: min(640px, 100%); text-align: center;
+  padding: clamp(28px, 5vw, 56px); background: color-mix(in srgb, var(--r-carte) 92%, transparent);
+  border: 1px solid var(--r-trait); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .35);
+}
+.relais-panneau__bienvenue { margin: 0 0 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .2em; font-size: .85rem; color: var(--r-rouge); }
+.relais-panneau h1 { font-size: clamp(3rem, 9vw, 6rem); }
+.relais-panneau__accroche { margin: 14px auto 26px; max-width: 36ch; color: var(--r-doux); }
+.relais-annonce { margin: 0 auto 22px; padding: 10px 14px; border: 1.5px solid var(--r-rouge); color: var(--r-rouge); font-weight: 700; max-width: 40ch; }
+.relais-horaires-accueil { margin: 0 auto 28px; max-width: 400px; text-align: left; }
+.relais-horaires-accueil h2 { font-size: 1.3rem; text-align: center; margin-bottom: 8px; }
+.relais-horaires-accueil li, .relais-horaires li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dotted var(--r-trait); }
+.relais-horaires-accueil li span:first-child, .relais-horaires li span:first-child { font-weight: 700; }
+.relais-horaires-accueil li span:last-child, .relais-horaires li span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.relais-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.relais-actions--gauche { justify-content: flex-start; margin-top: 24px; }
+
+/* ---------- Sections ---------- */
+.relais-section { padding: clamp(64px, 9vw, 120px) var(--r-marge); }
+.relais-titre { font-size: clamp(2.6rem, 6vw, 4.6rem); margin-bottom: 36px !important; display: flex; align-items: center; gap: 18px; }
+.relais-titre::after { content: ""; flex: 1; height: 2px; background: var(--r-rouge); }
+.relais-titre--centre { justify-content: center; }
+.relais-titre--centre::before { content: ""; flex: 1; height: 2px; background: var(--r-rouge); }
+
+.relais-maison { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(28px, 5vw, 72px); align-items: center; background: var(--r-carte); }
+.relais-maison__photo { aspect-ratio: 4 / 5; }
+.relais-maison__texte p { margin: 0 0 16px; max-width: 52ch; font-size: 1.1rem; }
+.relais-maison__signature { display: flex; align-items: center; gap: 16px; margin-top: 26px; color: var(--r-doux); font-size: .95rem; }
+
+.relais-filtres, .relais-onglets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.relais-onglets { justify-content: center; margin-bottom: 14px; }
+.relais-filtres button, .relais-onglets button {
+  min-height: 44px; padding: 0 16px; border: 1.5px solid var(--r-trait); background: transparent; color: var(--r-encre);
+  font: 700 .85rem/1 var(--r-corps); text-transform: uppercase; letter-spacing: .08em; cursor: pointer;
+}
+.relais-filtres button[aria-pressed="true"], .relais-onglets button[aria-selected="true"] { background: var(--r-rouge); border-color: var(--r-rouge); color: var(--r-sur-rouge); }
+.relais-galerie { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.relais-galerie li { position: relative; aspect-ratio: 1; overflow: hidden; background: color-mix(in srgb, var(--r-fond) 85%, var(--r-encre) 15%); }
+.relais-galerie li:first-child { grid-column: span 2; grid-row: span 2; }
+.relais-galerie img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.relais-galerie span { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 12px; background: rgba(0, 0, 0, .62); color: #fff; font-size: .85rem; }
+
+/* ---------- La carte : une feuille posée sur la matière ---------- */
+.relais-carte { position: relative; }
+.relais-feuille { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; background: var(--r-carte); padding: clamp(28px, 5vw, 64px); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .4); }
+.relais-note { text-align: center; color: var(--r-doux); font-style: italic; margin: 0 0 30px; }
+.relais-categorie { margin-bottom: 34px; }
+.relais-categorie h3 { font-size: 1.5rem; color: var(--r-rouge); text-align: center; margin-bottom: 14px; }
+.relais-plat { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 8px 0; }
+.relais-plat__nom { font-weight: 700; display: flex; gap: 10px; align-items: baseline; }
+.relais-plat__nom::after { content: ""; flex: 1; border-bottom: 1.5px dotted var(--r-trait); transform: translateY(-4px); }
+.relais-plat__prix { font-family: var(--r-titre); font-size: 1.15rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.relais-plat__desc { grid-column: 1; margin: 0; color: var(--r-doux); font-size: .95rem; }
+.relais-formules { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.relais-formules li { border: 2px solid var(--r-rouge); padding: 18px; text-align: center; }
+.relais-formules strong { display: block; font-family: var(--r-titre); font-weight: 400; font-size: 1.9rem; color: var(--r-rouge); }
+
+/* ---------- Avis ---------- */
+.relais-avis { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+.relais-avis blockquote { margin: 0; padding: 26px; background: var(--r-carte); border-top: 4px solid var(--r-rouge); }
+.relais-avis p { margin: 10px 0 14px; font-family: var(--r-titre); font-size: 1.3rem; line-height: 1.3; }
+.relais-avis cite { font-style: normal; font-weight: 700; color: var(--r-doux); }
+.relais-etoiles { display: inline-flex; gap: 3px; }
+.relais-etoiles svg { width: 18px; height: 18px; fill: none; stroke: var(--r-note); stroke-width: 1.6; }
+.relais-etoiles svg.plein { fill: var(--r-note); }
+
+/* ---------- Infos ---------- */
+.relais-infos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); background: var(--r-carte); }
+.relais-infos h3 { font-size: 1.4rem; margin: 22px 0 10px; }
+.relais-infos p { margin: 0 0 6px; }
+.relais-plan { min-height: 340px; overflow: hidden; }
+
+/* ---------- Pied ---------- */
+.relais-pied { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 20px; padding: 36px var(--r-marge); border-top: 1px solid var(--r-trait); color: var(--r-doux); }
+.relais-pied__nom { font-family: var(--r-titre); font-size: 1.6rem; text-transform: uppercase; color: var(--r-encre); }
+.relais-pied__liens { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.relais-pied__liens a { min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; }
+.relais-pied__liens a:hover { color: var(--r-rouge); }
+.relais-pied__legal { width: 100%; margin: 0; font-size: .85rem; }
+
+/* ---------- Téléphone ---------- */
+@media (max-width: 860px) {
+  .relais-entete nav { display: none; }
+  .relais-entete .relais-bascule { margin-left: auto; }
+  .relais-maison, .relais-infos { grid-template-columns: minmax(0, 1fr); }
+  .relais-galerie { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .relais-filtres, .relais-onglets { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; }
+  .relais-filtres button, .relais-onglets button { white-space: nowrap; }
+}
+@media (pointer: coarse) { .relais-bouton { min-height: 52px; } }
+@media (prefers-reduced-motion: reduce) { .relais-bouton, .relais [data-charge] { transition: none; } }

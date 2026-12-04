@@ -36,9 +36,12 @@ export function appliquerImages(config, images) {
   const poser = (id) => ({ image: v(id), ...(cadrage(id) ? { cadrage: cadrage(id) } : {}) });
   if (v("hero")) out = { ...out, hero: { ...out.hero, ...poser("hero") } };
   if (v("apropos")) out = { ...out, apropos: { ...out.apropos, ...poser("apropos") } };
-  // Bandeau de la carte : seulement pour un design qui en a un (sa config
-  // declare `bandeau`). Ailleurs, la cle est ignoree : aucun emplacement
-  // n'est cree dans un site qui ne sait pas l'afficher.
-  if (v("bandeau") && out.bandeau) out = { ...out, bandeau: { ...out.bandeau, ...poser("bandeau") } };
+  // Emplacements propres a un design (bandeau de la carte, fond en
+  // matiere…) : seulement si sa config declare la cle. Ailleurs, la cle est
+  // ignoree : aucun emplacement n'est cree dans un site qui ne sait pas
+  // l'afficher.
+  for (const id of ["bandeau", "fond"]) {
+    if (v(id) && out[id]) out = { ...out, [id]: { ...out[id], ...poser(id) } };
+  }
   return out;
 }
