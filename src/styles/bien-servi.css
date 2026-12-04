@@ -1,0 +1,274 @@
+/* DESIGN « RIDEAU DE FER » — tout est rangé sous .bien-servi pour ne rien
+   toucher aux autres sites. Les couleurs viennent du thème de la config
+   (--primaire, --acier, --fond, --carte, --note… posées par App.jsx), y
+   compris en mode sombre : un client qui prend ce design garde ses
+   propres couleurs. */
+.bien-servi {
+  --bs-rose: var(--primaire, #ff6fae);
+  --bs-sur-rose: var(--surPrimaire, #2b2f33);
+  --bs-acier: var(--acier, #2b2f33);
+  --bs-sur-acier: var(--surAcier, #ffffff);
+  --bs-acier-doux: color-mix(in srgb, var(--bs-sur-acier) 80%, var(--bs-acier));
+  --bs-nappe: var(--fond, #ffffff);
+  --bs-gris: var(--carte, #eef0f1);
+  --bs-encre: var(--texte, #16181a);
+  --bs-doux: var(--secondaire, #545a60);
+  --bs-accent: var(--note, #b0124f);
+  --bs-trait: color-mix(in srgb, var(--bs-encre) 14%, transparent);
+  --bs-titre: var(--policeTitres, "Bricolage Grotesque", "Arial Narrow", sans-serif);
+  --bs-texte: var(--policeTexte, "Hanken Grotesk", system-ui, sans-serif);
+  --bs-marge: clamp(20px, 5vw, 64px);
+  --bs-sortie: cubic-bezier(.16, 1, .3, 1);
+  background: var(--bs-nappe);
+  color: var(--bs-encre);
+  font: 400 1.0625rem/1.6 var(--bs-texte);
+  -webkit-font-smoothing: antialiased;
+}
+.bien-servi ::selection { background: var(--bs-rose); color: var(--bs-sur-rose); }
+.bien-servi a { color: inherit; }
+.bien-servi :focus-visible { outline: 3px solid var(--bs-rose); outline-offset: 3px; }
+/* La feuille commune colore tous les titres avec --primaire : ici, les
+   titres sont à l'encre, le rose est réservé à la peinture et aux mots en
+   couleur. */
+.bien-servi h1, .bien-servi h2, .bien-servi h3 {
+  font-family: var(--bs-titre); font-weight: 800; line-height: .92; margin: 0; color: inherit;
+  letter-spacing: -.02em; font-variation-settings: "wdth" 85, "opsz" 96; text-wrap: balance;
+}
+.bien-servi ul { list-style: none; margin: 0; padding: 0; }
+.bien-servi section[id] { scroll-margin-top: calc(var(--bs-entete, 72px) + 8px); }
+
+/* Photos : couleur de fond tant qu'elles ne sont pas arrivées, puis fondu. */
+.bien-servi [data-charge] {
+  background-color: color-mix(in srgb, var(--bs-acier) 85%, #fff 15%);
+  background-size: cover; background-position: center; transition: opacity .5s ease-out;
+}
+.bien-servi [data-charge="non"] { opacity: .7; }
+
+/* ---------- Annonce ---------- */
+.bs-annonce { margin: 0; background: var(--bs-rose); color: var(--bs-sur-rose); text-align: center; padding: 10px var(--bs-marge); font-weight: 700; font-size: .95rem; }
+.bs-annonce a { text-underline-offset: 3px; }
+
+/* ---------- En-tête ---------- */
+.bs-entete {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 22px;
+  padding: 12px var(--bs-marge); background: var(--bs-acier); color: var(--bs-sur-acier);
+}
+.bien-servi .bs-entete__nom {
+  font: 800 1.45rem/1 var(--bs-titre); text-transform: uppercase; color: var(--bs-rose); text-decoration: none;
+  font-variation-settings: "wdth" 80, "opsz" 48; display: inline-flex; align-items: center; min-height: 44px;
+}
+.bs-entete__nom img { max-height: 44px; width: auto; display: block; }
+.bs-entete nav { display: flex; gap: 22px; margin-left: auto; }
+.bs-entete nav a { text-decoration: none; font-weight: 600; font-size: .95rem; padding: 10px 0; text-underline-offset: 6px; }
+.bs-entete nav a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-decoration-color: var(--bs-rose); }
+.bs-bascule {
+  width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--bs-sur-acier) 30%, transparent);
+  background: transparent; color: inherit; display: grid; place-items: center; cursor: pointer;
+}
+.bs-bascule svg { width: 20px; height: 20px; }
+
+/* ---------- Boutons ---------- */
+.bs-bouton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 22px;
+  border-radius: 6px; font: 700 1rem/1 var(--bs-texte); text-decoration: none; border: 2px solid var(--bs-rose);
+  white-space: nowrap; transition: transform .15s var(--bs-sortie), background-color .2s, color .2s, border-color .2s;
+}
+.bs-bouton:active { transform: scale(.97); }
+.bien-servi .bs-bouton--plein { background: var(--bs-rose); color: var(--bs-sur-rose); }
+.bien-servi .bs-bouton--plein:hover { background: var(--bs-sur-acier); border-color: var(--bs-sur-acier); color: var(--bs-acier); }
+.bien-servi .bs-bouton--contour { color: var(--bs-rose); }
+.bien-servi .bs-bouton--contour:hover { background: var(--bs-rose); color: var(--bs-sur-rose); }
+.bs-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+
+/* ---------- Accueil : le rideau se lève au défilement ---------- */
+/* La scène est plus haute que l'écran : pendant ce défilement, la vue reste
+   collée sous l'en-tête et le rideau monte (--ouverture, posé par le
+   gabarit, de 0 à 1). */
+.bs-scene { position: relative; height: 210svh; background: var(--bs-acier); }
+.bs-scene__vue { position: sticky; top: var(--bs-entete, 72px); height: calc(100svh - var(--bs-entete, 72px)); overflow: hidden; }
+.bs-salle { position: absolute; inset: 0; }
+/* Une fois le rideau levé : l'accroche et Réserver, sur un voile sombre. */
+.bs-salle__texte {
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 120px var(--bs-marge) clamp(36px, 6vw, 64px);
+  background: linear-gradient(to top, rgba(10, 11, 12, .86), rgba(10, 11, 12, 0)); color: #fff;
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px;
+  opacity: calc((var(--ouverture, 0) - .55) * 2.4);
+}
+.bs-salle__texte p { margin: 0; max-width: 42ch; font-size: clamp(1.1rem, 1.8vw, 1.4rem); }
+.bs-salle__texte strong {
+  display: block; margin-bottom: 8px; color: var(--bs-rose);
+  font: 800 clamp(1.8rem, 3.4vw, 2.8rem)/1 var(--bs-titre); font-variation-settings: "wdth" 80, "opsz" 96;
+}
+
+.bs-rideau {
+  position: absolute; inset: 0 0 auto; height: 100%; color: var(--bs-rose);
+  transform: translateY(calc(var(--ouverture, 0) * -100%)); will-change: transform;
+  display: grid; grid-template-rows: 1fr auto;
+  /* Les lames d'acier, dessinées en CSS : aucune image. */
+  background:
+    linear-gradient(to bottom, rgba(255, 255, 255, .07) 0 1px, transparent 1px 100%) 0 0 / 100% 28px,
+    linear-gradient(to bottom, transparent 0 22px, rgba(0, 0, 0, .28) 22px 24px, rgba(255, 255, 255, .05) 24px 28px) 0 0 / 100% 28px,
+    linear-gradient(to right,
+      color-mix(in srgb, var(--bs-acier) 88%, #000), color-mix(in srgb, var(--bs-acier) 90%, #fff) 22%,
+      var(--bs-acier) 50%, color-mix(in srgb, var(--bs-acier) 88%, #fff) 78%, color-mix(in srgb, var(--bs-acier) 88%, #000));
+  box-shadow: 0 18px 40px -10px rgba(0, 0, 0, .55);
+}
+.bs-rideau__peinture { align-self: center; padding: 0 var(--bs-marge); text-align: center; }
+/* Le nom remplit la largeur sur téléphone, la hauteur sur ordinateur ; un
+   nom plus long que « Bien Servi » se réduit avec sa ligne la plus longue. */
+.bien-servi .bs-rideau h1 {
+  font-size: min(calc(52vw * 5 / max(var(--bs-lettres, 5), 5)), 38svh);
+  line-height: .8; letter-spacing: -.03em; text-transform: uppercase;
+  font-variation-settings: "wdth" 75, "opsz" 96;
+}
+.bs-rideau h1 span { display: block; }
+.bs-rideau__sous {
+  margin: 26px 0 0; color: var(--bs-sur-acier); font: 600 clamp(1rem, 1.6vw, 1.25rem)/1.3 var(--bs-texte);
+  letter-spacing: .14em; text-transform: uppercase;
+}
+/* La barre basse du rideau, avec sa poignée et sa serrure. */
+.bs-rideau__barre {
+  height: 44px; background: linear-gradient(color-mix(in srgb, var(--bs-acier) 75%, #000), color-mix(in srgb, var(--bs-acier) 55%, #000));
+  border-top: 2px solid color-mix(in srgb, var(--bs-acier) 80%, #fff);
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+}
+.bs-rideau__barre span { width: 90px; height: 10px; border-radius: 6px; background: color-mix(in srgb, var(--bs-acier) 70%, #fff); }
+.bs-rideau__barre i { width: 14px; height: 14px; border-radius: 50%; background: color-mix(in srgb, var(--bs-acier) 62%, #fff); box-shadow: inset 0 0 0 4px var(--bs-acier); }
+.bs-rideau__indice {
+  position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); margin: 0;
+  color: var(--bs-sur-acier); font-size: .85rem; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap;
+  opacity: calc(1 - var(--ouverture, 0) * 4); display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.bs-rideau__indice svg { width: 18px; height: 18px; animation: bs-invite 1.6s var(--bs-sortie) infinite; }
+@keyframes bs-invite { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+
+/* ---------- Sections ---------- */
+.bs-section { padding: clamp(72px, 10vw, 128px) var(--bs-marge); }
+.bien-servi .bs-titre { font-size: clamp(3.2rem, 9vw, 7.5rem); text-transform: uppercase; margin-bottom: 40px; }
+
+.bs-maison { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+.bs-maison p { margin: 0 0 18px; max-width: 56ch; font-size: 1.15rem; }
+.bs-maison__photo { aspect-ratio: 4 / 5; border-radius: 4px; }
+.bs-etiquettes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+.bs-etiquettes li { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border: 1.5px solid var(--bs-encre); border-radius: 999px; font-weight: 600; font-size: .92rem; }
+
+/* Galerie par sections, avec filtres ; colonne du milieu décalée. */
+.bs-filtres { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.bs-filtres button, .bs-onglets button { font-family: var(--bs-texte); cursor: pointer; }
+.bs-filtres button {
+  min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--bs-trait);
+  background: transparent; color: var(--bs-encre); font-weight: 600; font-size: .95rem;
+}
+.bs-filtres button[aria-pressed="true"] { background: var(--bs-encre); color: var(--bs-nappe); border-color: var(--bs-encre); }
+.bs-galerie { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.bs-galerie li { aspect-ratio: 4 / 5; overflow: hidden; border-radius: 4px; background: var(--bs-gris); }
+.bs-galerie li:nth-child(3n+2) { transform: translateY(48px); }
+.bs-galerie img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bs-galerie { padding-bottom: 48px; }
+
+/* Carte : six onglets qui défilent sur le côté quand la place manque. */
+.bs-carte { background: var(--bs-gris); }
+.bs-onglets {
+  display: flex; gap: 8px; margin-bottom: 30px; overflow-x: auto; scrollbar-width: none;
+  border-bottom: 1px solid var(--bs-trait);
+}
+.bs-onglets::-webkit-scrollbar { display: none; }
+.bs-onglets button {
+  flex: none; min-height: 44px; padding: 0 18px; border: 0; border-bottom: 3px solid transparent; background: transparent;
+  color: var(--bs-doux); font: 800 1.3rem/1 var(--bs-titre); font-variation-settings: "wdth" 85, "opsz" 48; text-transform: uppercase;
+}
+.bs-onglets button[aria-selected="true"] { color: var(--bs-encre); border-bottom-color: var(--bs-accent); }
+.bs-carte__note { margin: 0 0 30px; color: var(--bs-doux); font-style: italic; }
+.bs-formules { margin-bottom: 56px; }
+.bs-formules h3 { font-size: 1.6rem; text-transform: uppercase; margin-bottom: 10px; }
+.bs-formules .bs-carte__note { margin-bottom: 16px; }
+.bs-formules ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.bs-formules li { background: var(--bs-acier); color: var(--bs-sur-acier); border-radius: 4px; padding: 22px 24px; display: grid; gap: 6px; }
+.bs-formules strong { font: 800 2.4rem/1 var(--bs-titre); font-variation-settings: "wdth" 80, "opsz" 96; color: var(--bs-rose); }
+.bs-categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px clamp(32px, 6vw, 96px); align-items: start; }
+.bs-categorie h3 { font-size: clamp(1.7rem, 3vw, 2.3rem); text-transform: uppercase; margin-bottom: 10px; }
+.bs-plat { display: grid; grid-template-columns: 1fr auto; gap: 2px 18px; padding: 14px 0; border-bottom: 1px solid var(--bs-trait); }
+.bs-plat__nom { font-weight: 700; font-size: 1.1rem; }
+.bs-plat__prix { font: 800 1.2rem/1.2 var(--bs-titre); font-variation-settings: "wdth" 85, "opsz" 24; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.bs-plat__desc { grid-column: 1; margin: 0; color: var(--bs-doux); }
+
+/* Avis : trois citations en grand. */
+.bs-avis__liste { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px; }
+.bs-avis blockquote { margin: 0; }
+.bs-avis p { margin: 10px 0 14px; font: 700 clamp(1.35rem, 2vw, 1.7rem)/1.2 var(--bs-titre); font-variation-settings: "wdth" 90, "opsz" 36; }
+.bs-avis cite { font-style: normal; color: var(--bs-doux); font-weight: 600; }
+.bs-etoiles { display: inline-flex; gap: 3px; }
+.bs-etoiles svg { width: 18px; height: 18px; fill: none; stroke: var(--bs-accent); stroke-width: 1.6; }
+.bs-etoiles svg.plein { fill: var(--bs-accent); }
+
+/* Infos sur l'acier. */
+.bs-infos { background: var(--bs-acier); color: var(--bs-sur-acier); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); }
+.bien-servi .bs-infos .bs-titre { color: var(--bs-rose); }
+.bien-servi .bs-infos h3 { font-size: 1.5rem; text-transform: uppercase; margin: 28px 0 10px; color: var(--bs-rose); }
+.bs-infos p { margin: 0 0 6px; }
+.bs-infos a { text-underline-offset: 4px; }
+.bs-horaires li { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid color-mix(in srgb, var(--bs-sur-acier) 16%, transparent); }
+.bs-horaires li > span:first-child { font-weight: 700; white-space: nowrap; }
+.bs-horaires li > span:last-child { text-align: right; color: var(--bs-acier-doux); font-variant-numeric: tabular-nums; }
+/* Chaque service d'un bloc : jamais « – 23 h » seul sur sa ligne. */
+.bs-services span { white-space: nowrap; }
+.bs-services span + span::before { content: " · "; }
+/* Le plan : fiche claire, texte à l'encre. */
+.bs-plan { color: var(--bs-encre); }
+.bs-plan .cartepreview { min-height: 380px; border-radius: 4px; }
+
+/* ---------- Pied ---------- */
+.bs-pied {
+  background: var(--bs-acier); color: var(--bs-acier-doux); border-top: 1px solid color-mix(in srgb, var(--bs-sur-acier) 14%, transparent);
+  padding: 26px var(--bs-marge) 40px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; font-size: .9rem;
+}
+.bs-pied__nom { color: var(--bs-rose); font: 800 1.4rem/1 var(--bs-titre); text-transform: uppercase; font-variation-settings: "wdth" 80, "opsz" 48; }
+.bs-pied__liens { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.bs-pied__liens a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 4px; }
+.bs-pied__legal { width: 100%; margin: 0; }
+
+/* ---------- Téléphone ---------- */
+@media (max-width: 860px) {
+  /* Le menu passe sur une seconde ligne de l'en-tête, sans tiroir latéral
+     (interdit sur téléphone) ; l'en-tête reste collé en haut. */
+  .bs-entete { flex-wrap: wrap; row-gap: 0; column-gap: 10px; padding-bottom: 0; }
+  .bien-servi .bs-entete__nom { font-size: 1.2rem; }
+  .bs-entete .bs-bascule { margin-left: auto; }
+  .bs-entete .bs-bouton { min-height: 44px; padding: 0 14px; font-size: .92rem; }
+  .bs-entete nav {
+    order: 10; flex: 0 0 calc(100% + 2 * var(--bs-marge)); margin: 8px calc(-1 * var(--bs-marge)) 0;
+    padding: 0 var(--bs-marge); gap: 18px; overflow-x: auto; scrollbar-width: none;
+    border-top: 1px solid color-mix(in srgb, var(--bs-sur-acier) 16%, transparent);
+  }
+  .bs-entete nav::-webkit-scrollbar { display: none; }
+  .bs-entete nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0; white-space: nowrap; font-size: .9rem; }
+  .bs-maison, .bs-infos, .bs-categories { grid-template-columns: minmax(0, 1fr); }
+  .bs-galerie { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bs-galerie li:nth-child(3n+2) { transform: none; }
+  .bs-galerie li:nth-child(even) { transform: translateY(32px); }
+  .bs-galerie { padding-bottom: 32px; }
+  .bs-scene { height: 180svh; }
+}
+@media (max-width: 560px) {
+  /* Six onglets : sur deux lignes plutôt qu'un défilement invisible, pour
+     que les bières, les cocktails et les alcools se voient d'emblée. */
+  .bs-onglets { flex-wrap: wrap; overflow: visible; gap: 0 2px; }
+  .bs-onglets button { padding: 0 12px; font-size: 1.1rem; }
+  .bs-services span { display: block; }
+  .bs-services span + span::before { content: none; }
+}
+@media (pointer: coarse) {
+  .bs-bouton { min-height: 52px; }
+  .bs-entete .bs-bouton { min-height: 44px; }
+  .bs-infos p a, .bs-plan .cartepreview__bouton, .bs-plan .cartepreview__lien { display: inline-flex; align-items: center; min-height: 44px; }
+}
+/* Moins d'animations : pas de scène collée, le rideau reste levé aux deux
+   tiers et tout le reste se lit normalement. */
+@media (prefers-reduced-motion: reduce) {
+  .bs-scene { height: auto; }
+  .bs-scene__vue { position: relative; top: 0; }
+  .bs-rideau { transform: translateY(-62%); }
+  .bs-salle__texte { opacity: 1; }
+  .bs-rideau__indice { display: none; }
+  .bs-bouton, .bien-servi [data-charge] { transition: none; }
+}

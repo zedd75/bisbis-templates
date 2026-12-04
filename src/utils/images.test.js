@@ -60,6 +60,15 @@ describe("appliquerImages", () => {
     expect([config.hero.image, config.apropos.image, config.bandeau.image]).toEqual(["", "", ""]);
   });
 
+  it("la demo Bien Servi recoit la salle derriere le rideau et sa photo « la maison »", async () => {
+    const { default: config } = await import("../config/bien-servi.config.js");
+    const c = appliquerImages(config, { hero: "https://x/salle.jpg", apropos: "https://x/comptoir.jpg", "cadrage.hero": "50% 30%" });
+    expect(c.hero.image).toBe("https://x/salle.jpg");
+    expect(c.hero.cadrage).toBe("50% 30%");
+    expect(c.apropos.image).toBe("https://x/comptoir.jpg");
+    expect([config.hero.image, config.apropos.image]).toEqual(["", ""]);
+  });
+
   it("pose le point de cadrage d'une image, et seulement s'il est bien forme", () => {
     const base = { template: "essentiel", hero: {}, apropos: {} };
     const c = appliquerImages(base, { hero: "https://x/h.jpg", "cadrage.hero": "30% 20%", apropos: "https://x/a.jpg", "cadrage.apropos": "url(x)" });

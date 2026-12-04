@@ -28,12 +28,14 @@ import doricConfig from "./config/le-doric.config.js";
 import mordsConfig from "./config/mords.config.js";
 import relaisConfig from "./config/relais-n7.config.js";
 import bonnePateConfig from "./config/bonne-pate.config.js";
+import bienServiConfig from "./config/bien-servi.config.js";
 import EssentielTemplate from "./templates/EssentielTemplate.jsx";
 import SignatureTemplate from "./templates/SignatureTemplate.jsx";
 import PrestigeTemplate from "./templates/PrestigeTemplate.jsx";
 import MordsTemplate from "./templates/MordsTemplate.jsx";
 import RoutierTemplate from "./templates/RoutierTemplate.jsx";
 import BonnePateTemplate from "./templates/BonnePateTemplate.jsx";
+import BienServiTemplate from "./templates/BienServiTemplate.jsx";
 import PageLegale from "./components/shared/PageLegale.jsx";
 import SiteIndisponible from "./components/shared/SiteIndisponible.jsx";
 import useSiteHorsLigne from "./hooks/useSiteHorsLigne.js";
@@ -55,6 +57,7 @@ const CLIENTS = {
   mords: mordsConfig,     // démo Essentiel, design MORDS
   relais: relaisConfig,   // démo Signature, design relais routier
   "bonne-pate": bonnePateConfig, // démo Essentiel, design carton à pizza
+  "bien-servi": bienServiConfig, // démo Signature, design rideau de fer
 };
 const parametre = new URLSearchParams(window.location.search).get("client");
 if (parametre && CLIENTS[parametre]) {
@@ -76,6 +79,7 @@ const DESIGNS = {
   mords: MordsTemplate,
   routier: RoutierTemplate,
   "bonne-pate": BonnePateTemplate,
+  "bien-servi": BienServiTemplate,
 };
 
 // ------------------------------------------------------------
