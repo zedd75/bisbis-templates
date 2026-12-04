@@ -117,7 +117,7 @@
 /* Le nom remplit la largeur sur téléphone, la hauteur sur ordinateur ; un
    nom plus long que « Bien Servi » se réduit avec sa ligne la plus longue. */
 .bien-servi .bs-rideau h1 {
-  font-size: min(calc(52vw * 5 / max(var(--bs-lettres, 5), 5)), 38svh);
+  font-size: min(calc(52vw * 5 / max(var(--bs-lettres, 5), 5)), 34svh);
   line-height: .8; letter-spacing: -.03em; text-transform: uppercase;
   font-variation-settings: "wdth" 75, "opsz" 96;
 }
@@ -135,7 +135,7 @@
 .bs-rideau__barre span { width: 90px; height: 10px; border-radius: 6px; background: color-mix(in srgb, var(--bs-acier) 70%, #fff); }
 .bs-rideau__barre i { width: 14px; height: 14px; border-radius: 50%; background: color-mix(in srgb, var(--bs-acier) 62%, #fff); box-shadow: inset 0 0 0 4px var(--bs-acier); }
 .bs-rideau__indice {
-  position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); margin: 0;
+  margin: clamp(14px, 3svh, 32px) 0 0;
   color: var(--bs-sur-acier); font-size: .85rem; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap;
   opacity: calc(1 - var(--ouverture, 0) * 4); display: flex; flex-direction: column; align-items: center; gap: 6px;
 }

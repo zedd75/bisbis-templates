@@ -163,13 +163,15 @@ function Scene({ config, reservation }) {
               {lignes.map((l, i) => <span key={i}>{l}</span>)}
             </h1>
             {config.rideau?.sousNom && <p className="bs-rideau__sous">{config.rideau.sousNom}</p>}
+            {/* Dans le bloc peint, sous le sous-titre : il ne peut plus le
+                chevaucher, quelle que soit la hauteur de l'écran. */}
+            <p className="bs-rideau__indice" aria-hidden="true">
+              Faites défiler pour ouvrir
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+            </p>
           </div>
           <div className="bs-rideau__barre" aria-hidden="true"><span /><i /><span /></div>
         </div>
-        <p className="bs-rideau__indice" aria-hidden="true">
-          Faites défiler pour ouvrir
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9l6 6 6-6" /></svg>
-        </p>
       </div>
     </section>
   );
