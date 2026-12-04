@@ -1,0 +1,217 @@
+/* DESIGN « MORDS » — tout est rangé sous .mords pour ne rien toucher aux
+   autres sites. Les couleurs viennent du thème de la config (variables
+   --primaire, --fond… posées par App.jsx) : un client qui prend ce design
+   garde ses propres couleurs. Contrastes de la démo, mesurés : accent sur
+   fond 12,1:1, texte sur fond 16,8:1, texte secondaire 9,6:1. */
+.mords {
+  --m-accent: var(--primaire, #ffc21a);
+  --m-sur-accent: var(--surPrimaire, #0d0c0a);
+  --m-fond: var(--fond, #0d0c0a);
+  --m-fond-2: color-mix(in srgb, var(--m-fond) 88%, var(--texte, #f3ede1) 12%);
+  --m-texte: var(--texte, #f3ede1);
+  --m-doux: var(--secondaire, #bdb5a6);
+  --m-trait: color-mix(in srgb, var(--m-texte) 14%, transparent);
+  --m-titre: var(--policeTitres, "Big Shoulders Display", Impact, sans-serif);
+  --m-corps: var(--policeTexte, "Archivo", system-ui, sans-serif);
+  --m-marge: clamp(20px, 5vw, 64px);
+  background: var(--m-fond);
+  color: var(--m-texte);
+  font: 400 1.0625rem/1.55 var(--m-corps);
+  -webkit-font-smoothing: antialiased;
+}
+.mords ::selection { background: var(--m-accent); color: var(--m-sur-accent); }
+.mords a { color: inherit; }
+.mords :focus-visible { outline: 3px solid var(--m-accent); outline-offset: 3px; }
+/* La feuille commune colore tous les titres avec --primaire : ici, un titre
+   prend la couleur de sa section (sur un aplat moutarde, il passe au noir). */
+.mords h1, .mords h2, .mords h3 {
+  color: inherit; font-family: var(--m-titre); font-weight: 900; text-transform: uppercase;
+  line-height: .86; letter-spacing: -.01em; margin: 0; text-wrap: balance;
+}
+.mords ul { list-style: none; margin: 0; padding: 0; }
+
+/* Photos : couleur de fond tant qu'elles ne sont pas arrivées, puis fondu. */
+.mords [data-charge] {
+  background-color: var(--m-fond-2); background-size: cover; background-position: center;
+  transition: opacity .5s ease-out;
+}
+.mords [data-charge="non"] { opacity: .6; }
+
+/* ---------- Annonce ---------- */
+.mords-annonce {
+  background: var(--m-accent); color: var(--m-sur-accent); text-align: center;
+  padding: 10px var(--m-marge); font-weight: 700; font-size: .95rem;
+}
+.mords .mords-annonce a { text-underline-offset: 3px; }
+
+/* ---------- En-tête ---------- */
+.mords-entete {
+  position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 24px;
+  padding: 12px var(--m-marge);
+  background: color-mix(in srgb, var(--m-fond) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--m-trait);
+}
+.mords .mords-entete__nom {
+  font-family: var(--m-titre); font-weight: 900; font-size: 2rem; line-height: 1;
+  text-decoration: none; color: var(--m-accent); text-transform: uppercase;
+}
+.mords-entete__nom img { max-height: 44px; width: auto; display: block; }
+.mords-entete nav { display: flex; gap: 22px; margin-left: auto; }
+.mords-entete nav a {
+  text-decoration: none; font-weight: 600; font-size: .95rem; text-transform: uppercase;
+  letter-spacing: .06em; padding: 10px 2px;
+}
+.mords-entete nav a:hover { color: var(--m-accent); }
+
+/* ---------- Boutons ---------- */
+.mords-bouton {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 24px; border-radius: 999px; font-weight: 700; font-size: 1rem;
+  text-transform: uppercase; letter-spacing: .05em; text-decoration: none; white-space: nowrap;
+  border: 2px solid var(--m-accent); transition: background-color .2s, color .2s, transform .2s;
+}
+.mords-bouton svg { width: 18px; height: 18px; flex: none; }
+.mords .mords-bouton--plein { background: var(--m-accent); color: var(--m-sur-accent); }
+.mords .mords-bouton--plein:hover { background: var(--m-texte); border-color: var(--m-texte); }
+.mords .mords-bouton--contour { color: var(--m-accent); }
+.mords .mords-bouton--contour:hover { background: var(--m-accent); color: var(--m-sur-accent); }
+.mords .mords-bouton--inverse { margin-top: 18px; border-color: var(--m-sur-accent); background: var(--m-sur-accent); color: var(--m-accent); }
+.mords .mords-bouton--inverse:hover { background: transparent; color: var(--m-sur-accent); }
+.mords-bouton:active { transform: scale(.97); }
+
+/* ---------- Accueil ---------- */
+.mords-accueil {
+  position: relative; min-height: calc(100svh - 72px); display: flex; flex-direction: column;
+  justify-content: flex-end; overflow: hidden;
+}
+.mords-accueil__photo { position: absolute; inset: 0; background-position: center top; }
+.mords-accueil::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to top, var(--m-fond) 8%, color-mix(in srgb, var(--m-fond) 55%, transparent) 38%, transparent 70%);
+}
+.mords-accueil__contenu { position: relative; z-index: 1; padding: 0 var(--m-marge) 40px; }
+.mords .mords-accueil__titre {
+  display: inline-block; white-space: nowrap; font-size: min(39vw, 70svh);
+  color: var(--m-accent); line-height: .78; margin-left: -.04em; letter-spacing: -.02em;
+}
+.mords-accueil__bas {
+  display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between;
+  gap: 20px 40px; margin-top: 18px;
+}
+.mords-accueil__accroche { margin: 0; max-width: 32ch; font-size: clamp(1.15rem, 2vw, 1.5rem); font-weight: 600; line-height: 1.3; }
+.mords-accueil__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* ---------- Bandeau défilant ---------- */
+.mords-defilant {
+  background: var(--m-accent); color: var(--m-sur-accent); overflow: hidden;
+  border-block: 2px solid var(--m-fond);
+}
+.mords-defilant__piste { display: flex; width: max-content; animation: mords-defile 38s linear infinite; }
+.mords-defilant__mot {
+  display: inline-flex; align-items: center; gap: 28px; padding: 14px;
+  font-family: var(--m-titre); font-weight: 900; font-size: 1.9rem; text-transform: uppercase;
+  white-space: nowrap; line-height: 1;
+}
+.mords-defilant svg { width: 22px; height: 22px; }
+@keyframes mords-defile { to { transform: translateX(-50%); } }
+
+/* ---------- À propos : aplat de couleur ---------- */
+.mords-apropos {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(28px, 5vw, 80px); align-items: center;
+  padding: clamp(64px, 10vw, 128px) var(--m-marge);
+  background: var(--m-accent); color: var(--m-sur-accent);
+}
+.mords-apropos :focus-visible { outline-color: var(--m-sur-accent); }
+.mords-apropos__photo { aspect-ratio: 4 / 5; border-radius: 8px; }
+.mords-apropos h2 { font-size: clamp(3.5rem, 9vw, 8.5rem); margin-bottom: 28px; }
+.mords-apropos p { margin: 0; max-width: 46ch; font-size: clamp(1.1rem, 1.6vw, 1.3rem); line-height: 1.55; }
+
+/* ---------- La carte ---------- */
+.mords-carte { padding: clamp(64px, 10vw, 128px) var(--m-marge); }
+.mords-carte__tete {
+  display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between;
+  gap: 24px; margin-bottom: 40px;
+}
+.mords-carte__tete h2 { font-size: clamp(4.5rem, 14vw, 12rem); color: var(--m-accent); }
+.mords-onglets { display: flex; flex-wrap: wrap; gap: 8px; }
+.mords-onglets a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
+  border: 1.5px solid color-mix(in srgb, var(--m-texte) 35%, transparent); border-radius: 999px;
+  text-decoration: none; font-weight: 600; font-size: .9rem; text-transform: uppercase; letter-spacing: .05em;
+}
+.mords-onglets a:hover { border-color: var(--m-accent); color: var(--m-accent); }
+.mords-categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px clamp(32px, 6vw, 96px); }
+.mords-categorie { scroll-margin-top: 90px; }
+.mords-categorie h3 {
+  font-size: clamp(2.4rem, 4.5vw, 3.6rem); color: var(--m-accent);
+  padding-bottom: 14px; margin-bottom: 8px; border-bottom: 2px solid var(--m-accent);
+}
+.mords-plat { padding: 16px 0; border-bottom: 1px solid var(--m-trait); }
+.mords-plat__tete { display: flex; align-items: baseline; gap: 16px; }
+.mords-plat__nom {
+  font-family: var(--m-titre); font-weight: 700; font-size: 1.75rem; text-transform: uppercase;
+  line-height: 1; letter-spacing: .01em;
+}
+.mords-plat__prix {
+  margin-left: auto; font-family: var(--m-titre); font-weight: 900; font-size: 1.75rem; line-height: 1;
+  color: var(--m-accent); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.mords-plat__desc { margin: 6px 0 0; color: var(--m-doux); font-size: .98rem; max-width: 52ch; }
+.mords-bandeau { grid-column: 1 / -1; aspect-ratio: 21 / 8; border-radius: 8px; }
+
+/* ---------- Nous trouver : aplat de couleur ---------- */
+.mords-infos {
+  padding: clamp(64px, 10vw, 128px) var(--m-marge);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px);
+  background: var(--m-accent); color: var(--m-sur-accent);
+}
+.mords-infos :focus-visible { outline-color: var(--m-sur-accent); }
+.mords-infos h2 { font-size: clamp(4rem, 11vw, 9.5rem); grid-column: 1 / -1; }
+.mords-infos h3 { font-size: 2.2rem; margin-bottom: 14px; }
+.mords-horaires { margin-bottom: 36px !important; }
+.mords-horaires li {
+  display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; font-size: 1.1rem;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--m-sur-accent) 25%, transparent);
+}
+.mords-horaires li span:first-child { font-weight: 700; }
+.mords-horaires li span:last-child { font-variant-numeric: tabular-nums; text-align: right; }
+.mords-coordonnees p { margin: 0 0 8px; font-size: 1.15rem; }
+.mords-coordonnees a { font-weight: 700; text-underline-offset: 4px; }
+.mords-plan { min-height: 360px; border-radius: 8px; overflow: hidden; }
+
+/* ---------- Pied de page ---------- */
+.mords-pied {
+  padding: 40px var(--m-marge) 48px; display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; gap: 12px 20px; border-top: 1px solid var(--m-trait);
+}
+.mords-pied__nom { font-family: var(--m-titre); font-weight: 900; font-size: 3rem; line-height: 1; color: var(--m-accent); text-transform: uppercase; }
+.mords-pied__liens { display: flex; flex-wrap: wrap; gap: 8px 24px; color: var(--m-doux); font-size: .95rem; }
+.mords-pied__liens a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.mords-pied__liens a:hover { color: var(--m-accent); }
+.mords-pied__legal { width: 100%; margin: 0; color: var(--m-doux); font-size: .85rem; }
+
+/* ---------- Téléphone ---------- */
+@media (max-width: 760px) {
+  .mords-entete nav { display: none; }
+  .mords-entete .mords-bouton { margin-left: auto; }
+  .mords-accueil__titre { font-size: 37vw; }
+  .mords-accueil__actions { width: 100%; }
+  .mords-accueil__actions .mords-bouton { flex: 1 1 140px; padding: 0 14px; }
+  .mords-apropos, .mords-infos, .mords-categories { grid-template-columns: minmax(0, 1fr); }
+  .mords-onglets {
+    flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(var(--m-marge) * -1);
+    padding-inline: var(--m-marge); scrollbar-width: none;
+  }
+  .mords-onglets a { white-space: nowrap; }
+  .mords-bandeau { aspect-ratio: 4 / 3; }
+  .mords-plat__nom, .mords-plat__prix { font-size: 1.5rem; }
+}
+@media (pointer: coarse) {
+  .mords-bouton { min-height: 52px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mords-defilant__piste { animation: none; }
+  .mords-bouton, .mords [data-charge] { transition: none; }
+}

@@ -26,5 +26,9 @@ export function appliquerImages(config, images) {
   // Essentiel et Signature : hero.image et apropos.image
   if (v("hero")) out = { ...out, hero: { ...out.hero, image: v("hero") } };
   if (v("apropos")) out = { ...out, apropos: { ...out.apropos, image: v("apropos") } };
+  // Bandeau de la carte : seulement pour un design qui en a un (sa config
+  // declare `bandeau`). Ailleurs, la cle est ignoree : aucun emplacement
+  // n'est cree dans un site qui ne sait pas l'afficher.
+  if (v("bandeau") && out.bandeau) out = { ...out, bandeau: { ...out.bandeau, image: v("bandeau") } };
   return out;
 }

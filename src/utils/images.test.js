@@ -38,4 +38,11 @@ describe("appliquerImages", () => {
     appliquerImages(config, { hero: "H" });
     expect(config.hero.image).toBe("a");
   });
+
+  it("pose le bandeau seulement pour un design qui en declare un", () => {
+    const avec = { template: "essentiel", design: "mords", hero: {}, apropos: {}, bandeau: { image: "/a.webp" } };
+    expect(appliquerImages(avec, { bandeau: "https://x/b.jpg" }).bandeau.image).toBe("https://x/b.jpg");
+    const sans = { template: "essentiel", hero: {}, apropos: {} };
+    expect(appliquerImages(sans, { bandeau: "https://x/b.jpg" })).not.toHaveProperty("bandeau");
+  });
 });

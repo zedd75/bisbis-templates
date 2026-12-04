@@ -16,6 +16,8 @@ import { appliquerAvis } from "./utils/avis.js";
 import { appliquerInfos } from "./utils/infos.js";
 import { appliquerImages } from "./utils/images.js";
 import useTextesSupabase from "./hooks/useTextesSupabase.js";
+import useContenusSupabase from "./hooks/useContenusSupabase.js";
+import { appliquerContenus } from "./utils/contenus.js";
 import { appliquerTextes } from "./utils/textes.js";
 import { appliquerCapacites } from "./utils/capacites.js";
 import { themeActif } from "./utils/theme.js";
@@ -23,9 +25,11 @@ import useTheme from "./hooks/useTheme.js";
 import bistrotConfig from "./config/client.config.js";
 import palmaConfig from "./config/casa-palma.config.js";
 import doricConfig from "./config/le-doric.config.js";
+import mordsConfig from "./config/mords.config.js";
 import EssentielTemplate from "./templates/EssentielTemplate.jsx";
 import SignatureTemplate from "./templates/SignatureTemplate.jsx";
 import PrestigeTemplate from "./templates/PrestigeTemplate.jsx";
+import MordsTemplate from "./templates/MordsTemplate.jsx";
 import PageLegale from "./components/shared/PageLegale.jsx";
 import SiteIndisponible from "./components/shared/SiteIndisponible.jsx";
 import useSiteHorsLigne from "./hooks/useSiteHorsLigne.js";
@@ -44,6 +48,7 @@ const CLIENTS = {
   bistrot: bistrotConfig, // démo Essentiel
   palma: palmaConfig,     // démo Signature
   doric: doricConfig,     // démo Premium
+  mords: mordsConfig,     // démo Essentiel, design MORDS
 };
 const parametre = new URLSearchParams(window.location.search).get("client");
 if (parametre && CLIENTS[parametre]) {
@@ -56,6 +61,13 @@ const TEMPLATES = {
   essentiel: EssentielTemplate,
   signature: SignatureTemplate,
   prestige: PrestigeTemplate,
+};
+
+// Designs : plusieurs mises en page pour une même offre, avec les mêmes
+// données. `config.design` choisit la mise en page ; sans design connu, le
+// template de l'offre s'applique.
+const DESIGNS = {
+  mords: MordsTemplate,
 };
 
 // ------------------------------------------------------------
@@ -89,6 +101,9 @@ export default function App() {
   const { avis } = useAvisSupabase(config.restaurantId);
   const { infos } = useInfosSupabase(config.restaurantId);
   const textes = useTextesSupabase(config.restaurantId);
+  // Annonce et boutons d'action (blocs du back-office) : lecture séparée,
+  // sans effet sur le reste si la base ne connaît pas encore ces blocs.
+  const contenus = useContenusSupabase(config.restaurantId);
   // Mis hors ligne depuis le back-office (impayé) : false au moindre doute.
   const horsLigne = useSiteHorsLigne(config.restaurantId);
   const onglets = ongletsSupabase || ongletsSheet;
@@ -102,9 +117,9 @@ export default function App() {
   // garde le texte écrit dans la config.
   const configAvecTextes = appliquerTextes(configAvecImages, textes);
   const configAvecInfos = appliquerInfos(configAvecTextes, infos);
-  const configFinal = appliquerCapacites(configAvecInfos, capacites);
+  const configFinal = appliquerContenus(appliquerCapacites(configAvecInfos, capacites), contenus);
 
-  const Template = TEMPLATES[configFinal.template] || EssentielTemplate;
+  const Template = DESIGNS[configFinal.design] || TEMPLATES[configFinal.template] || EssentielTemplate;
 
   // Mode d'affichage choisi par le visiteur (défaut : celui du template).
   const [mode, setMode] = useTheme(configFinal);
