@@ -30,6 +30,7 @@ import relaisConfig from "./config/relais-n7.config.js";
 import bonnePateConfig from "./config/bonne-pate.config.js";
 import bienServiConfig from "./config/bien-servi.config.js";
 import closVermeilConfig from "./config/clos-vermeil.config.js";
+import laMadrugadaConfig from "./config/la-madrugada.config.js";
 import EssentielTemplate from "./templates/EssentielTemplate.jsx";
 import SignatureTemplate from "./templates/SignatureTemplate.jsx";
 import PrestigeTemplate from "./templates/PrestigeTemplate.jsx";
@@ -38,6 +39,7 @@ import RoutierTemplate from "./templates/RoutierTemplate.jsx";
 import BonnePateTemplate from "./templates/BonnePateTemplate.jsx";
 import BienServiTemplate from "./templates/BienServiTemplate.jsx";
 import ClosVermeilTemplate from "./templates/ClosVermeilTemplate.jsx";
+import LaMadrugadaTemplate from "./templates/LaMadrugadaTemplate.jsx";
 import PageLegale from "./components/shared/PageLegale.jsx";
 import SiteIndisponible from "./components/shared/SiteIndisponible.jsx";
 import useSiteHorsLigne from "./hooks/useSiteHorsLigne.js";
@@ -61,6 +63,7 @@ const CLIENTS = {
   "bonne-pate": bonnePateConfig, // démo Essentiel, design carton à pizza
   "bien-servi": bienServiConfig, // démo Signature, design rideau de fer
   "clos-vermeil": closVermeilConfig, // démo Prestige, design étiquette de grand vin
+  "la-madrugada": laMadrugadaConfig, // démo Prestige, design rótulo peint à la main
 };
 const parametre = new URLSearchParams(window.location.search).get("client");
 if (parametre && CLIENTS[parametre]) {
@@ -84,6 +87,7 @@ const DESIGNS = {
   "bonne-pate": BonnePateTemplate,
   "bien-servi": BienServiTemplate,
   "clos-vermeil": ClosVermeilTemplate,
+  "la-madrugada": LaMadrugadaTemplate,
 };
 
 // ------------------------------------------------------------
