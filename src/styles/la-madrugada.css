@@ -30,6 +30,9 @@
   font: 400 1.0625rem/1.6 var(--lm-texte);
   -webkit-font-smoothing: antialiased;
   isolation: isolate;
+  /* Le ruban de travers déborde exprès des deux côtés : on le coupe ici, sans
+     créer de zone de défilement (l'en-tête reste collé). */
+  overflow-x: clip;
 }
 /* La matière du mur : un enduit à peine granuleux, sur toute la page. */
 .madrugada::before {
@@ -183,14 +186,8 @@
 .lm-bande--vermillon .lm-peint { text-shadow: .03em .03em 0 rgba(255, 255, 255, .33), .05em .05em 0 var(--lm-cromo); }
 .lm-bande .lm-bouton--trait { color: var(--lm-sur-aplat); }
 .lm-bande .lm-bouton--trait:hover { color: var(--lm-sur-aplat); background: rgba(26, 18, 13, .08); }
-.lm-intro { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 96px); align-items: end; }
-.lm-intro h2 { font-size: clamp(2.6rem, 6.4vw, 5.6rem); }
-.lm-intro p:not(.lm-actions) { font-size: 1.14rem; line-height: 1.65; max-width: 46ch; }
-.lm-intro p + p { margin-top: 16px; }
 
 /* Assiettes en vedette : l'étiquette de prix sous chaque photo. */
-.lm-vedettes__tete { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: clamp(36px, 5vw, 64px); flex-wrap: wrap; }
-.lm-vedettes__tete p { color: var(--lm-doux); max-width: 38ch; }
 .lm-vedettes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 34px); }
 .lm-vedette__photo { aspect-ratio: 4 / 5; }
 .lm-vedette__etiquette { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: baseline; padding-top: 18px; border-top: 3px solid var(--lm-cromo); margin-top: 18px; }
@@ -198,11 +195,6 @@
 .lm-vedette__prix { font-family: var(--lm-titre); color: var(--lm-cromo-texte); font-size: 1.4rem; }
 .lm-vedette p { grid-column: 1 / -1; color: var(--lm-doux); font-size: .98rem; }
 
-/* Le mezcal : bande vermillon, la photo et les mezcals du moment. */
-.lm-mezcal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 90px); align-items: center; }
-.lm-mezcal__photo { aspect-ratio: 4 / 5; background-color: color-mix(in srgb, var(--lm-sur-aplat) 18%, var(--lm-bermellon)); }
-.lm-mezcal h2 { font-size: clamp(2.6rem, 6vw, 5rem); }
-.lm-mezcal h2 + p { margin-top: 22px; font-size: 1.12rem; max-width: 44ch; }
 .lm-tableau { margin-top: 30px !important; border-top: 3px solid var(--lm-sur-aplat); }
 .lm-tableau li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid rgba(26, 18, 13, .28); }
 .lm-tableau__an { font-weight: 800; font-size: .8rem; letter-spacing: .1em; padding: 3px 8px; background: var(--lm-sur-aplat); color: var(--lm-bermellon); }
@@ -210,8 +202,7 @@
 .lm-tableau__nom small { display: block; font-weight: 500; font-size: .9rem; }
 .lm-tableau__prix { font-family: var(--lm-titre); font-size: 1.05rem; text-align: right; }
 
-/* Horaires peints et presse, sur le mur. */
-.lm-soir { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(36px, 6vw, 96px); }
+/* Horaires peints et presse. */
 .lm-panneau { position: relative; background: var(--lm-mur-2); padding: clamp(28px, 3.6vw, 48px); box-shadow: 0 0 0 1px var(--lm-trait), 0 30px 60px -40px rgba(0, 0, 0, .8); }
 .lm-panneau[data-etiquette]::before {
   content: attr(data-etiquette); position: absolute; top: -18px; left: clamp(28px, 3.6vw, 48px);
@@ -343,6 +334,144 @@
 .lm-pied nav a:hover { color: #f2b632; }
 .lm-pied small { color: #a8977d; }
 
+/* ---------- L'accueil animé ---------- */
+/* Les états cachés n'existent que sous [data-anime="oui"] : sans script, ou
+   pour qui demande moins d'animations, tout est visible tout de suite. */
+
+/* Le rideau d'ouverture : un mur vermillon où le nom se peint, puis qui se
+   lève d'un coup sur la photo du soir. */
+.lm-rideau {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; align-content: center; gap: 18px;
+  background: #e5512f; cursor: pointer; transition: transform .9s cubic-bezier(.76, 0, .24, 1);
+}
+.lm-rideau::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 28px; background: linear-gradient(#1a120d 0 4px, transparent 4px 9px, #f2b632 9px); }
+.lm-rideau[data-etat="leve"] { transform: translateY(-101%); }
+.lm-rideau__nom {
+  font-family: var(--lm-titre); font-size: clamp(2.6rem, 9vw, 7.5rem); line-height: .9; color: #1a120d; text-align: center; padding: 0 20px;
+  text-shadow: .03em .03em 0 rgba(255, 255, 255, .45), .055em .055em 0 #f2b632;
+  animation: lm-pinceau 1s .1s var(--lm-sortie) both;
+}
+.lm-rideau__pinceau { width: min(60vw, 420px); height: 10px; background: #1a120d; border-radius: 6px 2px 8px 3px; transform-origin: 0 50%; animation: lm-trait .7s .75s var(--lm-sortie) both; }
+@keyframes lm-trait { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* La phrase d'accueil, centrée sur le mur jaune strié, avec ses mots
+   surlignés au pinceau. */
+.lm-accroche {
+  position: relative; text-align: center; color: var(--lm-sur-aplat);
+  padding: clamp(90px, 12vw, 170px) 0 clamp(110px, 14vw, 190px);
+  background:
+    repeating-linear-gradient(180deg, transparent 0 46px, rgba(26, 18, 13, .07) 46px 48px),
+    var(--lm-cromo);
+}
+.lm-accroche__texte { max-width: 30ch; margin: 0 auto !important; font: 700 clamp(1.55rem, 3.2vw, 2.7rem)/1.32 var(--lm-texte); letter-spacing: -.01em; text-wrap: balance; }
+.lm-surligne {
+  color: inherit; padding: 0 .12em; margin: 0 -.04em; border-radius: .2em .05em .25em .08em;
+  background: linear-gradient(transparent 8%, var(--lm-bermellon) 8% 92%, transparent 92%) no-repeat 0 0 / 100% 100%;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  transition: background-size .9s var(--lm-sortie) calc(.25s + var(--lm-rang, 0) * .08s);
+}
+.madrugada[data-anime="oui"] .lm-accroche[data-vu="non"] .lm-surligne { background-size: 0% 100%; }
+.lm-accroche .lm-actions { margin-top: clamp(34px, 4vw, 48px) !important; align-items: center; gap: 22px; }
+.lm-lien-souligne { font-weight: 800; text-transform: uppercase; letter-spacing: .1em; font-size: .82rem; text-decoration: none; padding: 12px 2px; background: linear-gradient(currentColor, currentColor) no-repeat 0 85% / 100% 2px; transition: background-size .3s var(--lm-sortie); }
+.lm-lien-souligne:hover { background-size: 40% 2px; }
+
+/* Le ruban : une bande de travers qui défile, les horaires peints dessus. */
+.lm-ruban {
+  position: relative; z-index: 3; width: 106%; margin: clamp(-46px, -4vw, -30px) 0 0 -3%; overflow: hidden;
+  background: #1a120d; color: #f4e7cf; transform: rotate(-2.2deg); box-shadow: 0 18px 40px -20px rgba(0, 0, 0, .7);
+  border-block: 4px solid #e5512f;
+}
+.lm-ruban__piste { display: flex; width: max-content; animation: lm-defile 38s linear infinite; }
+.lm-ruban:hover .lm-ruban__piste { animation-play-state: paused; }
+.lm-ruban__suite { display: flex; flex: none; }
+.lm-ruban__suite span { display: inline-flex; align-items: center; gap: 26px; padding: 16px 0 16px 26px; font-family: var(--lm-titre); font-size: clamp(1.2rem, 2.6vw, 2.1rem); white-space: nowrap; text-shadow: .05em .05em 0 #e5512f; }
+.lm-ruban .lm-etoile { width: .55em; height: .55em; color: #f2b632; }
+@keyframes lm-defile { to { transform: translateX(-50%); } }
+
+/* Les chapitres : un mur d'une couleur, le titre géant, la photo qui monte
+   par-dessus en devenant nette, puis l'enseigne qui chevauche la photo. */
+.lm-chapitre { position: relative; overflow: clip; padding: clamp(110px, 13vw, 190px) 0 clamp(90px, 11vw, 160px); background: var(--lm-mur); color: var(--lm-crema); }
+.lm-chapitre--vermillon { background: var(--lm-bermellon); color: var(--lm-sur-aplat); }
+.lm-chapitre--rosa { background: var(--rosa, #c8215f); color: var(--surRosa, #fff4e4); }
+.lm-chapitre::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22px; background: linear-gradient(var(--lm-sur-aplat) 0 3px, transparent 3px 7px, var(--lm-cromo) 7px); }
+.lm-chapitre__scene { position: relative; display: grid; justify-items: center; text-align: center; padding: 0 var(--lm-marge); }
+.lm-chapitre__titre { position: relative; z-index: 0; display: flex; flex-direction: column; align-items: center; font-size: clamp(3rem, 13vw, 12rem); line-height: .84; transition: filter 1.3s var(--lm-sortie), opacity 1.3s var(--lm-sortie), transform 1.3s var(--lm-sortie); }
+.lm-chapitre__titre span:first-child { font-size: .42em; line-height: 1; color: var(--lm-cromo-texte); }
+.madrugada[data-anime="oui"] .lm-chapitre__titre[data-vu="non"] { filter: blur(16px); opacity: .1; transform: translateY(40px) scale(.97); }
+.lm-chapitre--vermillon .lm-chapitre__titre { color: var(--lm-sur-aplat); text-shadow: .03em .03em 0 rgba(255, 255, 255, .35), .05em .05em 0 var(--lm-cromo); }
+.lm-chapitre--vermillon .lm-chapitre__titre span:first-child { color: #fff4e4; }
+.lm-chapitre--rosa .lm-chapitre__titre { color: var(--surRosa, #fff4e4); text-shadow: .014em .014em 0 #1a120d, .028em .028em 0 #1a120d, .042em .042em 0 #1a120d, .056em .056em 0 #1a120d; }
+.lm-chapitre__cadre {
+  position: relative; z-index: 1; width: min(62vw, 500px); aspect-ratio: 4 / 5; margin-top: clamp(-5.8rem, -8.5vw, -2.6rem);
+  box-shadow: 0 50px 90px -40px rgba(0, 0, 0, .85), 0 0 0 8px #f4e7cf;
+  transform: translateY(calc((.5 - var(--lm-p, .5)) * 180px)) rotate(calc((var(--lm-p, .5) - .5) * -5deg));
+  will-change: transform;
+}
+.lm-chapitre__photo { width: 100%; height: 100%; }
+.lm-chapitre__suite { position: relative; z-index: 2; margin-top: clamp(-90px, -7vw, -40px); }
+
+/* L'enseigne en tôle peinte crème, clouée de travers : elle se redresse en
+   entrant à l'écran ; le tampon tourne dans son coin. */
+.lm-enseigne-tole {
+  position: relative; max-width: 860px; margin: 0 auto; padding: clamp(36px, 5vw, 64px) clamp(26px, 5vw, 72px) clamp(40px, 5vw, 64px);
+  background: #f4e7cf; color: #1a120d; text-align: center;
+  box-shadow: 0 40px 70px -40px rgba(0, 0, 0, .8), inset 0 0 0 6px rgba(26, 18, 13, .06);
+  transform: rotate(calc(-5deg + var(--lm-p, .5) * 4.5deg));
+  transition: opacity 1s var(--lm-sortie), translate 1s var(--lm-sortie);
+}
+.madrugada[data-anime="oui"] .lm-enseigne-tole[data-vu="non"] { opacity: 0; translate: 0 70px; }
+.lm-enseigne-tole h3 { font-size: clamp(2rem, 4.4vw, 3.6rem); color: #1a120d; text-shadow: .03em .03em 0 #fff, .055em .055em 0 #e5512f; margin-bottom: 20px; }
+.lm-enseigne-tole p { max-width: 54ch; margin: 0 auto !important; font-size: 1.1rem; line-height: 1.65; }
+.lm-enseigne-tole p + p { margin-top: 12px !important; }
+.lm-enseigne-tole .lm-tableau { text-align: left; max-width: 620px; margin: 30px auto 0 !important; }
+.lm-enseigne-tole .lm-tableau__an { color: #f2b632; }
+.lm-rivet { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, #9c8f7c 55%, #4a4036); box-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+.lm-rivet:nth-child(1) { top: 14px; left: 14px; } .lm-rivet:nth-child(2) { top: 14px; right: 14px; }
+.lm-rivet:nth-child(3) { bottom: 14px; left: 14px; } .lm-rivet:nth-child(4) { bottom: 14px; right: 14px; }
+.lm-tampon { position: absolute; top: -46px; right: clamp(-30px, -2vw, -14px); width: clamp(88px, 10vw, 118px); height: auto; animation: lm-tourne 22s linear infinite; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .35)); }
+.lm-tampon__fond { fill: #e5512f; }
+.lm-tampon text { font: 800 10.5px/1 var(--lm-texte); letter-spacing: .14em; text-transform: uppercase; fill: #1a120d; }
+.lm-tampon__etoile { fill: #f2b632; }
+.lm-chapitre--vermillon .lm-tampon__fond { fill: #f2b632; }
+.lm-chapitre--vermillon .lm-tampon__etoile { fill: #e5512f; }
+@keyframes lm-tourne { to { transform: rotate(360deg); } }
+
+/* Assiettes en vedette, posées sous l'enseigne du premier chapitre. */
+.lm-chapitre .lm-vedettes { margin-top: clamp(56px, 7vw, 96px); }
+.lm-vedette { transition: transform .5s var(--lm-sortie), opacity .9s var(--lm-sortie); }
+.lm-vedette:hover { transform: translateY(-6px) rotate(-1.2deg); }
+.lm-vedette:nth-child(2):hover { transform: translateY(-6px) rotate(1.2deg); }
+
+/* Les horaires du chapitre de la nuit : un panneau charbon, toujours de nuit. */
+.lm-panneau--piste {
+  --lm-crema: #f4e7cf; --lm-doux: #cbbba1; --lm-mur: #1a120d; --lm-mur-2: #1a120d; --lm-trait: rgba(244, 231, 207, .16); --lm-bermellon-texte: #ff8264;
+  max-width: 640px; margin: clamp(70px, 8vw, 110px) auto 0; color: #f4e7cf; transform: rotate(1.5deg);
+}
+.lm-panneau--piste h3 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); margin: 10px 0 18px; color: #f4e7cf; }
+
+/* La bande de photos : des affiches collées de travers, qui défilent. */
+.lm-bande-photos { position: relative; overflow: hidden; padding: clamp(70px, 9vw, 120px) 0; background: var(--lm-cromo); color: var(--lm-sur-aplat); }
+.lm-bande-photos__piste { display: flex; width: max-content; animation: lm-defile 70s linear infinite; }
+.lm-bande-photos:hover .lm-bande-photos__piste { animation-play-state: paused; }
+.lm-bande-photos__suite { display: flex; flex: none; gap: clamp(18px, 2.4vw, 34px); padding-right: clamp(18px, 2.4vw, 34px); }
+.lm-bande-photos li { width: clamp(180px, 21vw, 300px); flex: none; background: #f4e7cf; padding: 10px 10px 34px; box-shadow: 0 24px 40px -24px rgba(0, 0, 0, .6); transform: rotate(-2.5deg); }
+.lm-bande-photos li:nth-child(even) { transform: rotate(2deg) translateY(18px); }
+.lm-bande-photos li:nth-child(3n) { transform: rotate(-.8deg) translateY(-10px); }
+.lm-bande-photos img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; display: block; }
+.lm-bande-photos .lm-actions { margin-top: clamp(40px, 5vw, 64px) !important; }
+
+/* Presse, en trois colonnes centrées. */
+.lm-presse--accueil { grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; }
+
+/* L'appel à privatiser : le grand titre peint et le badge qui tourne. */
+.lm-appel { padding: clamp(90px, 11vw, 160px) 0; background: var(--lm-mur-2); }
+.lm-appel__grille { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(36px, 6vw, 90px); align-items: center; }
+.lm-appel h2 { font-size: clamp(2.8rem, 7vw, 6.2rem); }
+.lm-appel h2 + p { margin-top: 22px; max-width: 48ch; font-size: 1.12rem; color: var(--lm-doux); }
+.lm-appel__badge { display: block; width: clamp(150px, 18vw, 230px); }
+.lm-appel__badge .lm-tampon { position: static; width: 100%; }
+.lm-appel__badge:hover .lm-tampon { animation-duration: 6s; }
+
 /* ---------- Téléphone et tablette ---------- */
 /* Le menu s'ouvre vers le bas, sous l'en-tête : jamais de tiroir latéral. */
 @media (max-width: 1180px) {
@@ -359,13 +488,15 @@
   .lm-nav > a[aria-current="page"] { color: var(--lm-cromo-texte); }
   .lm-nav > a[aria-current="page"]::after { display: none; }
   .lm-nav__bas { margin-top: 18px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  .lm-intro, .lm-mezcal, .lm-soir, .lm-histoire, .lm-infos, .lm-gestes, .lm-salons, .lm-mezcal-photos { grid-template-columns: minmax(0, 1fr); }
+  .lm-histoire, .lm-infos, .lm-gestes, .lm-salons, .lm-mezcal-photos { grid-template-columns: minmax(0, 1fr); }
   .lm-histoire--inverse > :first-child { order: 0; }
   .lm-vedettes { grid-template-columns: minmax(0, 1fr); }
   .lm-moment { grid-template-columns: minmax(0, 1fr); gap: 30px; }
   .lm-mezcal-photos__petite { aspect-ratio: 4 / 5; }
   .lm-galerie { columns: 2; }
   .lm-rotulo__legende { display: none; }
+  .lm-presse--accueil { grid-template-columns: minmax(0, 1fr); }
+  .lm-appel__grille { grid-template-columns: minmax(0, 1fr); justify-items: start; }
 }
 @media (max-width: 560px) {
   .lm-rotulo__la { font-size: 1.5rem; }
@@ -376,6 +507,12 @@
   .lm-formules div { border-right: 0; border-bottom: 2px solid rgba(26, 18, 13, .2); }
   .lm-galerie { columns: 1; }
   .lm-enseigne .lm-peint + .lm-peint { margin-left: 0; }
+  /* Sur téléphone, le titre est moins haut : la photo le chevauche moins et
+     monte moins loin, pour qu'on lise toujours le mot. */
+  .lm-chapitre__titre { font-size: 12.5vw; }
+  .lm-chapitre__cadre { width: 74vw; margin-top: .4rem; transform: translateY(calc((.5 - var(--lm-p, .5)) * 70px)) rotate(calc((var(--lm-p, .5) - .5) * -3deg)); }
+  .lm-enseigne-tole { transform: rotate(calc(-3deg + var(--lm-p, .5) * 3deg)); }
+  .lm-tampon { top: -40px; right: -8px; }
 }
 @media (pointer: coarse) {
   .lm-nav > a, .lm-langue button { min-height: 44px; }
@@ -385,5 +522,10 @@
   .lm-rotulo h1 { animation: none; }
   .lm-rotulo__fond { transition: opacity .2s; transform: none; }
   .lm-vignette__temps span.court { animation: none; }
+  .lm-ruban__piste, .lm-tampon { animation: none; }
+  .lm-bande-photos { overflow-x: auto; }
+  .lm-bande-photos__piste { animation: none; }
+  .lm-bande-photos__suite[aria-hidden] { display: none; }
+  .lm-ruban__suite[aria-hidden] { display: none; }
   .madrugada *, .madrugada *::before, .madrugada *::after { transition-duration: .01ms !important; }
 }

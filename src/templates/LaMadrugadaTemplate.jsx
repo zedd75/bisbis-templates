@@ -264,37 +264,223 @@ function Horaires({ horaires }) {
   );
 }
 
+// ---------- L'accueil et ses mouvements ----------
+// Tous les mouvements partent d'un état déjà lisible : la page ne cache
+// rien tant que le script n'a pas pris la main (`data-anime` sur le site),
+// et rien ne bouge pour qui demande moins d'animations.
+
+// Marque un élément « vu » la première fois qu'il entre à l'écran.
+function useVu(seuil = 0.2) {
+  const ref = useRef(null);
+  const [vu, setVu] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") { setVu(true); return undefined; }
+    const obs = new IntersectionObserver((e) => {
+      if (e[0].isIntersecting) { setVu(true); obs.disconnect(); }
+    }, { threshold: seuil });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [seuil]);
+  return [ref, vu];
+}
+
+// Avancée d'un élément dans l'écran, de 0 (il entre par le bas) à 1 (il
+// sort par le haut), posée en variable CSS `--lm-p` : la photo qui monte
+// par-dessus le titre, l'enseigne qui se redresse. Une seule écoute du
+// défilement par élément, limitée à une image par rafraîchissement.
+function useProgression() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || moinsDAnimations()) return undefined;
+    let image = 0;
+    const calculer = () => {
+      image = 0;
+      const r = el.getBoundingClientRect();
+      const h = window.innerHeight || 1;
+      const p = Math.min(1, Math.max(0, (h - r.top) / (h + r.height)));
+      el.style.setProperty("--lm-p", p.toFixed(3));
+    };
+    const demander = () => { if (!image) image = requestAnimationFrame(calculer); };
+    calculer();
+    window.addEventListener("scroll", demander, { passive: true });
+    window.addEventListener("resize", demander);
+    return () => {
+      window.removeEventListener("scroll", demander);
+      window.removeEventListener("resize", demander);
+      cancelAnimationFrame(image);
+    };
+  }, []);
+  return ref;
+}
+
+// Le rideau d'ouverture : un mur vermillon où le nom se peint, puis qui se
+// lève sur la photo du soir. Une fois par visite, jamais pour qui demande
+// moins d'animations ; un clic le lève tout de suite.
+function Rideau({ nom }) {
+  const [etat, setEtat] = useState(() => {
+    if (typeof window === "undefined" || moinsDAnimations()) return "fini";
+    try { return sessionStorage.getItem("lm-rideau") ? "fini" : "baisse"; } catch { return "fini"; }
+  });
+  useEffect(() => {
+    if (etat !== "baisse") return undefined;
+    try { sessionStorage.setItem("lm-rideau", "1"); } catch { /* navigation privée : tant pis */ }
+    const lever = setTimeout(() => setEtat("leve"), 1500);
+    return () => clearTimeout(lever);
+  }, [etat]);
+  useEffect(() => {
+    if (etat !== "leve") return undefined;
+    const fin = setTimeout(() => setEtat("fini"), 900);
+    return () => clearTimeout(fin);
+  }, [etat]);
+  if (etat === "fini") return null;
+  return (
+    <div className="lm-rideau" data-etat={etat} aria-hidden="true" onClick={() => setEtat("leve")}>
+      <p className="lm-rideau__nom">{nom}</p>
+      <span className="lm-rideau__pinceau" />
+    </div>
+  );
+}
+
+// « des [[tortillas]] » : les mots entre crochets sont surlignés au pinceau,
+// un trait jaune qui se peint derrière eux quand la phrase entre à l'écran.
+function Surligne({ texte }) {
+  return String(texte || "").split(/(\[\[.+?\]\])/).map((morceau, k) =>
+    morceau.startsWith("[[")
+      ? <mark key={k} className="lm-surligne" style={{ "--lm-rang": k }}>{morceau.slice(2, -2)}</mark>
+      : morceau
+  );
+}
+
+function Accroche({ config, t }) {
+  const [ref, vu] = useVu(0.35);
+  return (
+    <section className="lm-accroche" aria-label={config.nom} ref={ref} data-vu={vu ? "oui" : "non"}>
+      <div className="lm-conteneur">
+        <p className="lm-accroche__texte"><Surligne texte={t.intro.accroche} /></p>
+        <p className="lm-actions lm-centre">
+          <BoutonReserver config={config} t={t} classe="lm-bouton lm-bouton--charbon" texte={t.intro.reserver} fleche />
+          {capaciteActive(config, "privatisation") && config.privatisation
+            ? <LienInterne to="/privatiser" className="lm-lien-souligne">{t.intro.privatiser}</LienInterne>
+            : capaciteActive(config, "apropos") && <LienInterne to="/maison" className="lm-lien-souligne">{t.intro.histoire}</LienInterne>}
+        </p>
+      </div>
+    </section>
+  );
+}
+
+// Le ruban : les horaires et quelques phrases, peints sur une bande de
+// travers qui défile sans fin (deux copies, la seconde invisible aux
+// lecteurs d'écran).
+function Ruban({ config, t }) {
+  const horaires = (Array.isArray(config.infos?.horaires) ? config.infos.horaires : [])
+    .filter((h) => !/ferm|closed/i.test(h.heures || ""))
+    .map((h) => `${h.jour} ${servicesHoraires(h.heures)[0] || h.heures}`);
+  const elements = [...horaires, ...(t.ruban || [])];
+  if (!elements.length) return null;
+  const suite = (cache) => (
+    <div className="lm-ruban__suite" aria-hidden={cache || undefined}>
+      {elements.map((e, k) => <span key={k}>{e}<Etoile /></span>)}
+    </div>
+  );
+  return (
+    <div className="lm-ruban" role="marquee" aria-label={elements.join(", ")}>
+      <div className="lm-ruban__piste">{suite(false)}{suite(true)}</div>
+    </div>
+  );
+}
+
+// Le tampon rond qui tourne lentement : une phrase écrite en cercle, répétée
+// autant de fois qu'elle tient, puis étirée pour faire le tour exact
+// (textLength : la couture ne se voit pas).
+function Tampon({ texte, id }) {
+  return (
+    <svg className="lm-tampon" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+      <defs><path id={`lm-cercle-${id}`} d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0" /></defs>
+      <circle cx="60" cy="60" r="58" className="lm-tampon__fond" />
+      <text><textPath href={`#lm-cercle-${id}`} textLength="274" lengthAdjust="spacing">{texte.repeat(Math.max(1, Math.floor(34 / texte.length)))}</textPath></text>
+      <path className="lm-tampon__etoile" d="M60 44c.8 7.2 6.8 13.2 14 14-7.2.8-13.2 6.8-14 14-.8-7.2-6.8-13.2-14-14 7.2-.8 13.2-6.8 14-14z" />
+    </svg>
+  );
+}
+
+// L'enseigne en tôle peinte, clouée de travers : elle se redresse un peu en
+// entrant à l'écran, le tampon tourne dans un coin.
+function Enseigne({ titre, textes, tampon, id, children }) {
+  const ref = useProgression();
+  const [refVu, vu] = useVu(0.15);
+  return (
+    <div className="lm-enseigne-tole" ref={(el) => { ref.current = el; refVu.current = el; }} data-vu={vu ? "oui" : "non"}>
+      <span className="lm-rivet" /><span className="lm-rivet" /><span className="lm-rivet" /><span className="lm-rivet" />
+      {titre && <h3 className="lm-peint">{titre}</h3>}
+      {(textes || []).map((p) => <p key={p}>{p}</p>)}
+      {children}
+      {tampon && <Tampon texte={tampon} id={id} />}
+    </div>
+  );
+}
+
+// Un chapitre : un mur d'une couleur, le titre géant en deux lignes, la
+// photo qui monte par-dessus en devenant nette, puis l'enseigne.
+function Chapitre({ config, c, children, enseigne }) {
+  const refPhoto = useProgression();
+  const [refTitre, vu] = useVu(0.3);
+  return (
+    <section className={`lm-chapitre lm-chapitre--${c.couleur}`} aria-labelledby={`lm-t-${c.id}`}>
+      <div className="lm-chapitre__scene">
+        <h2 className="lm-chapitre__titre lm-peint" id={`lm-t-${c.id}`} ref={refTitre} data-vu={vu ? "oui" : "non"}>
+          {c.titre.map((l) => <span key={l}>{l}</span>)}
+        </h2>
+        <div className="lm-chapitre__cadre" ref={refPhoto}>
+          <Photo config={config} id={c.photo} className="lm-chapitre__photo" />
+        </div>
+      </div>
+      <div className="lm-conteneur lm-chapitre__suite">
+        {enseigne}
+        {children}
+      </div>
+    </section>
+  );
+}
+
+// La bande de photos : les photos de la galerie (ou, à défaut, celles de
+// l'accueil) collées de travers comme des affiches, qui défilent sans fin.
+function BandePhotos({ config, t }) {
+  const galerie = (config.galerieSections || []).flatMap((s) => s.photos.map((p) => ({ url: p.url, texte: p.texte || s.nom })));
+  const repli = [1, 2, 3, 4, 5].map((n) => config.images?.[`carrousel${n}`]).filter(Boolean).map((url) => ({ url, texte: "" }));
+  const photos = (galerie.length ? galerie : repli).slice(0, 10);
+  if (photos.length < 3) return null;
+  const suite = (cache) => (
+    <ul className="lm-bande-photos__suite" aria-hidden={cache || undefined}>
+      {photos.map((p, k) => <li key={k}><img src={p.url} alt={cache ? "" : p.texte} loading="lazy" /></li>)}
+    </ul>
+  );
+  return (
+    <section className="lm-bande-photos" aria-label={t.bandePhotos.titre}>
+      <div className="lm-bande-photos__piste">{suite(false)}{suite(true)}</div>
+      {capaciteActive(config, "galerie") && (config.galerieSections || []).length > 0 && (
+        <p className="lm-actions lm-centre"><LienInterne to="/galerie" className="lm-bouton lm-bouton--charbon">{t.bandePhotos.bouton}<Fleche /></LienInterne></p>
+      )}
+    </section>
+  );
+}
+
 function Accueil({ config, t, refNom }) {
   const presse = config.presse || [];
   const avis = (config.avis?.items || []).filter((a) => a.texte);
   const cuvees = config.cuvees || [];
   const horaires = Array.isArray(config.infos?.horaires) ? config.infos.horaires : [];
   const citations = (presse.length ? presse.map((c) => ({ texte: c.citation, nom: c.source })) : avis).slice(0, 3);
-  return (
-    <>
-      <Rotulo config={config} t={t} refNom={refNom} />
+  const chapitres = (t.chapitres || []).filter((c) => c.id !== "comptoir" || capaciteActive(config, "cave"));
+  const privatiser = capaciteActive(config, "privatisation") && config.privatisation;
 
-      <section className="lm-bande lm-section" aria-labelledby="lm-t-intro">
-        <div className="lm-conteneur lm-intro">
-          <h2 className="lm-peint" id="lm-t-intro">{t.intro.titre}</h2>
-          <div>
-            {t.intro.textes.map((p) => <p key={p}>{p}</p>)}
-            <p className="lm-actions">
-              <BoutonReserver config={config} t={t} classe="lm-bouton lm-bouton--charbon" fleche />
-              {capaciteActive(config, "apropos") && <LienInterne to="/maison" className="lm-bouton lm-bouton--trait">{t.intro.histoire}</LienInterne>}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="lm-section lm-conteneur" aria-labelledby="lm-t-vedettes">
-        <div className="lm-vedettes__tete">
-          <h2 className="lm-peint lm-titre" id="lm-t-vedettes">{t.vedettes.titre}</h2>
-          <p>{t.vedettes.texte}</p>
-        </div>
+  const suiteDe = (c) => {
+    if (c.id === "comal") return (
+      <>
         <div className="lm-vedettes">
           {t.vedettes.plats.map((p, k) => (
-            <article className="lm-vedette" key={p.nom}>
+            <article className="lm-vedette" key={p.nom} style={{ "--lm-rang": k }}>
               <Photo config={config} id={`saison${k + 1}`} className="lm-vedette__photo" />
               <div className="lm-vedette__etiquette">
                 <h3>{p.nom}</h3>
@@ -305,52 +491,77 @@ function Accueil({ config, t, refNom }) {
           ))}
         </div>
         {capaciteActive(config, "menu") && (
-          <p className="lm-actions lm-centre"><LienInterne to="/carte" className="lm-bouton lm-bouton--trait">{t.vedettes.bouton}</LienInterne></p>
+          <p className="lm-actions lm-centre"><LienInterne to="/carte" className="lm-bouton lm-bouton--cromo">{t.vedettes.bouton}<Fleche /></LienInterne></p>
         )}
-      </section>
+      </>
+    );
+    if (c.id === "comptoir") return (
+      <p className="lm-actions lm-centre"><LienInterne to="/mezcal" className="lm-bouton lm-bouton--charbon">{t.caveAccueil.bouton}<Fleche /></LienInterne></p>
+    );
+    if (c.id === "piste" && horaires.length > 0) return (
+      <div className="lm-panneau lm-panneau--piste" data-etiquette={t.horaires.etiquette}>
+        <h3 className="lm-peint">{t.horaires.titre}</h3>
+        <Horaires horaires={horaires} />
+      </div>
+    );
+    return null;
+  };
 
-      {capaciteActive(config, "cave") && (
-        <section className="lm-bande lm-bande--vermillon lm-section" aria-labelledby="lm-t-mezcal">
-          <div className="lm-conteneur lm-mezcal">
-            <Photo config={config} id="cave1" className="lm-mezcal__photo" />
-            <div>
-              <h2 className="lm-peint" id="lm-t-mezcal">{t.caveAccueil.titre}</h2>
-              <p>{t.caveAccueil.texte}</p>
-              {cuvees.length > 0 && (
+  return (
+    <>
+      <Rideau nom={config.nom} />
+      <Rotulo config={config} t={t} refNom={refNom} />
+      <Accroche config={config} t={t} />
+      <Ruban config={config} t={t} />
+
+      {chapitres.map((c) => (
+        <Chapitre key={c.id} config={config} c={c}
+          enseigne={
+            <Enseigne titre={c.enseigne} textes={c.textes} tampon={c.tampon} id={c.id}>
+              {c.id === "comptoir" && cuvees.length > 0 && (
                 <ul className="lm-tableau" aria-label={t.cave.cuveesTitre}>
-                  {cuvees.map((c) => (
-                    <li key={c.nom}>
-                      {c.millesime && <span className="lm-tableau__an">{c.millesime}</span>}
-                      <span className="lm-tableau__nom">{c.nom}{c.region && <small>{c.region}</small>}</span>
-                      {c.prix && <span className="lm-tableau__prix">{c.prix}</span>}
+                  {cuvees.map((v) => (
+                    <li key={v.nom}>
+                      {v.millesime && <span className="lm-tableau__an">{v.millesime}</span>}
+                      <span className="lm-tableau__nom">{v.nom}{v.region && <small>{v.region}</small>}</span>
+                      {v.prix && <span className="lm-tableau__prix">{v.prix}</span>}
                     </li>
                   ))}
                 </ul>
               )}
-              <p className="lm-actions"><LienInterne to="/mezcal" className="lm-bouton lm-bouton--charbon">{t.caveAccueil.bouton}<Fleche /></LienInterne></p>
-            </div>
-          </div>
+            </Enseigne>
+          }>
+          {suiteDe(c)}
+        </Chapitre>
+      ))}
+
+      <BandePhotos config={config} t={t} />
+
+      {citations.length > 0 && (
+        <section className="lm-section lm-conteneur lm-presse lm-presse--accueil" aria-label={presse.length ? t.presseTitre : t.avisTitre}>
+          {citations.map((c, k) => (
+            <blockquote key={k}>
+              <p>{c.texte}</p>
+              {c.nom && <cite>{c.nom}</cite>}
+            </blockquote>
+          ))}
         </section>
       )}
 
-      {(horaires.length > 0 || citations.length > 0) && (
-        <section className="lm-section lm-conteneur lm-soir" aria-label={t.infos.horaires}>
-          {horaires.length > 0 && (
-            <div className="lm-panneau" data-etiquette={t.horaires.etiquette}>
-              <h2 className="lm-peint">{t.horaires.titre}</h2>
-              <Horaires horaires={horaires} />
+      {privatiser && (
+        <section className="lm-appel" aria-labelledby="lm-t-appel">
+          <div className="lm-conteneur lm-appel__grille">
+            <div>
+              <h2 className="lm-peint" id="lm-t-appel">{t.privatiserAppel.titre}</h2>
+              <p>{t.privatiserAppel.texte}</p>
+              <p className="lm-actions">
+                <LienInterne to="/privatiser" className="lm-bouton lm-bouton--cromo">{t.privatiserAppel.bouton}<Fleche /></LienInterne>
+              </p>
             </div>
-          )}
-          {citations.length > 0 && (
-            <div className="lm-presse" aria-label={presse.length ? t.presseTitre : t.avisTitre}>
-              {citations.map((c, k) => (
-                <blockquote key={k}>
-                  <p>{c.texte}</p>
-                  {c.nom && <cite>{c.nom}</cite>}
-                </blockquote>
-              ))}
-            </div>
-          )}
+            <LienInterne to="/privatiser" className="lm-appel__badge" aria-label={t.privatiserAppel.bouton}>
+              <Tampon texte={t.privatiserAppel.badge} id="appel" />
+            </LienInterne>
+          </div>
         </section>
       )}
 
@@ -360,9 +571,6 @@ function Accueil({ config, t, refNom }) {
           <p>{t.reserverBande.texte}</p>
           <p className="lm-actions lm-centre">
             <BoutonReserver config={config} t={t} classe="lm-bouton lm-bouton--charbon" texte={t.nav.reserverTable} fleche />
-            {capaciteActive(config, "privatisation") && config.privatisation && (
-              <LienInterne to="/privatiser" className="lm-bouton lm-bouton--trait">{t.reserverBande.privatiser}</LienInterne>
-            )}
           </p>
         </div>
       </section>
@@ -646,6 +854,10 @@ function Site({ config, mode, onChangerTheme }) {
   const t = config.contenu?.[lang] || config.contenu?.fr;
   const refNom = useRef(null);
   const [rotuloVisible, setRotuloVisible] = useState(true);
+  // Les mouvements ne prennent la main qu'une fois le script chargé : sans
+  // lui, ou pour qui demande moins d'animations, tout reste visible.
+  const [anime, setAnime] = useState(false);
+  useEffect(() => { setAnime(!moinsDAnimations()); }, []);
   const { pathname } = useLocation();
 
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
@@ -658,7 +870,7 @@ function Site({ config, mode, onChangerTheme }) {
   }, [pathname]);
 
   return (
-    <div className="madrugada">
+    <div className="madrugada" data-anime={anime ? "oui" : "non"}>
       {config.annonce?.texte && (
         <p className="lm-annonce" role="status">
           {config.annonce.lien ? <a href={config.annonce.lien} target="_blank" rel="noreferrer">{config.annonce.texte}</a> : config.annonce.texte}

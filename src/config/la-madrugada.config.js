@@ -223,6 +223,8 @@ const theme = {
   bermellon: "#e5512f",    // aplat vermillon, ombre des lettres
   bermellonTexte: "#ff8264",
   surAplat: "#1a120d",     // texte sur le jaune et le vermillon
+  rosa: "#c8215f",         // rose mexicain : le mur du chapitre de la nuit
+  surRosa: "#fff4e4",      // texte sur le rose (5,4:1)
   note: "#f2b632",
   policeTitres: "'Ultra', 'Rockwell Extra Bold', serif",
   policeTexte: "'Schibsted Grotesk', system-ui, sans-serif",
@@ -322,6 +324,50 @@ const config = {
           "La cuisine sert jusqu'à 23 h 30. Le vendredi et le samedi, les tables se poussent et la musique monte.",
         ],
         histoire: "Notre histoire",
+        // La phrase d'accueil : les mots entre [[ ]] sont surlignés au pinceau.
+        accroche: "Une cantina d'Oaxaca posée au bord du canal : des [[tortillas pressées à la main]], un comptoir de [[quarante mezcals]], des plats qu'on pose au milieu de la table et, le week-end, [[la musique qui monte]].",
+        reserver: "Réserver une table",
+        privatiser: "Privatiser",
+      },
+      // Le ruban qui défile : les horaires (lus dans les infos) et ces phrases.
+      ruban: ["Tortillas pressées à la main", "Quarante mezcals au comptoir"],
+      // Trois chapitres, chacun sur son mur : un titre géant, une photo posée
+      // depuis le back-office qui monte par-dessus, une enseigne en tôle.
+      chapitres: [
+        {
+          id: "comal", couleur: "charbon", titre: ["Le", "comal"], photo: "maison1",
+          enseigne: "Tout se partage",
+          textes: [
+            "Les tortillas sortent du comal toute la soirée, pressées à la main avec le maïs nixtamalisé le matin même.",
+            "On commande large, on pose tout au milieu de la table et on repasse les plats : comptez trois ou quatre assiettes pour deux.",
+          ],
+          tampon: "Hecho a mano · todos los días · ",
+        },
+        {
+          id: "comptoir", couleur: "vermillon", titre: ["Le", "comptoir"], photo: "cave1",
+          enseigne: "Quarante mezcals",
+          textes: [
+            "Des distillateurs de village, des agaves sauvages, des lots de quelques centaines de bouteilles.",
+            "Ramón vous fait goûter avant de servir, à la copita, avec une tranche d'orange et le sel de ver.",
+          ],
+          tampon: "Mezcal de pueblo · copita · ",
+        },
+        {
+          id: "piste", couleur: "rosa", titre: ["La", "piste"], photo: "carrousel5",
+          enseigne: "Vendredi et samedi",
+          textes: [
+            "Vers 22 h, les tables se poussent contre les murs peints et la musique monte : cumbia, son jarocho et DJ jusqu'à 2 h.",
+            "La cuisine sert jusqu'à 23 h 30 : le dîner glisse tout seul vers la piste.",
+          ],
+          tampon: "Hasta la madrugada · ",
+        },
+      ],
+      bandePhotos: { titre: "La cantina en images", bouton: "Toute la galerie" },
+      privatiserAppel: {
+        titre: "Votre soirée, notre cantina",
+        texte: "Anniversaire, pot de départ, soirée d'équipe : on compose la salle, la taquiza et la musique autour de vous.",
+        bouton: "Privatiser la cantina",
+        badge: "Privatiser · La Madrugada · ",
       },
       vedettes: {
         titre: "Ce soir au comptoir",
@@ -423,6 +469,46 @@ const config = {
           "The kitchen serves until 11.30 pm. On Fridays and Saturdays, the tables are pushed aside and the music goes up.",
         ],
         histoire: "Our story",
+        accroche: "An Oaxacan cantina right by the canal: [[hand-pressed tortillas]], a bar of [[forty mezcals]], dishes set down in the middle of the table and, at weekends, [[the music going up]].",
+        reserver: "Book a table",
+        privatiser: "Private hire",
+      },
+      ruban: ["Hand-pressed tortillas", "Forty mezcals at the bar"],
+      chapitres: [
+        {
+          id: "comal", couleur: "charbon", titre: ["The", "comal"], photo: "maison1",
+          enseigne: "Everything is shared",
+          textes: [
+            "Tortillas come off the comal all evening, pressed by hand from corn nixtamalised that very morning.",
+            "Order plenty, set everything in the middle of the table and pass the dishes round: three or four plates for two.",
+          ],
+          tampon: "Hecho a mano · todos los días · ",
+        },
+        {
+          id: "comptoir", couleur: "vermillon", titre: ["The", "bar"], photo: "cave1",
+          enseigne: "Forty mezcals",
+          textes: [
+            "Village distillers, wild agaves, batches of a few hundred bottles.",
+            "Ramón lets you taste before he pours, in a copita, with a slice of orange and worm salt.",
+          ],
+          tampon: "Mezcal de pueblo · copita · ",
+        },
+        {
+          id: "piste", couleur: "rosa", titre: ["The", "floor"], photo: "carrousel5",
+          enseigne: "Friday and Saturday",
+          textes: [
+            "Around 10 pm the tables are pushed against the painted walls and the music goes up: cumbia, son jarocho and DJs until 2 am.",
+            "The kitchen serves until 11.30 pm: dinner slides straight onto the dance floor.",
+          ],
+          tampon: "Hasta la madrugada · ",
+        },
+      ],
+      bandePhotos: { titre: "The cantina in pictures", bouton: "The whole gallery" },
+      privatiserAppel: {
+        titre: "Your night, our cantina",
+        texte: "Birthday, leaving drinks, team night: we shape the room, the taquiza and the music around you.",
+        bouton: "Hire the cantina",
+        badge: "Private hire · La Madrugada · ",
       },
       vedettes: {
         titre: "Tonight at the counter",
