@@ -76,10 +76,13 @@ export default function CarteGoogle({ embedUrl, adresse, classe = "" }) {
     adresse || ""
   )}`;
 
+  // `cartegoogle` : le cadre que le design dimensionne (classe du design) ;
+  // l'aperçu, puis le plan une fois chargé, le remplissent entièrement.
   if (affichee) {
     return (
-      <div className={classe}>
+      <div className={`cartegoogle ${classe}`}>
         <iframe
+          className="cartegoogle__plan"
           title="Localisation du restaurant"
           src={embedUrl}
           loading="lazy"
@@ -90,7 +93,7 @@ export default function CarteGoogle({ embedUrl, adresse, classe = "" }) {
   }
 
   return (
-    <div className={classe}>
+    <div className={`cartegoogle ${classe}`}>
       <div className="cartepreview">
         <PlanStylise />
         <Repere />

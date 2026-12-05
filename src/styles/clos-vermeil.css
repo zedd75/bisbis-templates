@@ -265,8 +265,8 @@
 /* Chaque service d'un bloc : jamais un horaire coupé en deux. */
 .cv-services span { white-space: nowrap; }
 .cv-services span + span::before { content: " · "; }
-.cv-plan { color: var(--cv-encre); }
-.cv-plan .cartepreview { min-height: 420px; border-radius: 0; }
+.cv-plan { color: var(--cv-encre); min-height: 420px; }
+.cv-plan .cartepreview { border-radius: 0; }
 .cv-faq { max-width: 820px; margin: 0 auto; }
 .cv-faq details { border-bottom: 1px solid var(--cv-trait); }
 .cv-faq summary {

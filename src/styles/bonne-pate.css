@@ -192,8 +192,8 @@
 .bp-services span { white-space: nowrap; }
 .bp-services span + span::before { content: " · "; }
 /* Le plan : sa fiche est blanche, son texte prend l'encre bleue. */
-.bp-plan { color: var(--bp-encre); }
-.bp-plan .cartepreview { min-height: 360px; border-radius: 24px; }
+.bp-plan { color: var(--bp-encre); min-height: 360px; border-radius: 24px; overflow: hidden; }
+.bp-plan .cartepreview { border-radius: 24px; }
 
 /* ---------- Pied de page ---------- */
 .bp-pied {

@@ -214,8 +214,8 @@
 .bs-services span { white-space: nowrap; }
 .bs-services span + span::before { content: " · "; }
 /* Le plan : fiche claire, texte à l'encre. */
-.bs-plan { color: var(--bs-encre); }
-.bs-plan .cartepreview { min-height: 380px; border-radius: 4px; }
+.bs-plan { color: var(--bs-encre); min-height: 380px; border-radius: 4px; overflow: hidden; }
+.bs-plan .cartepreview { border-radius: 4px; }
 
 /* ---------- Pied ---------- */
 .bs-pied {

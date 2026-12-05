@@ -281,6 +281,32 @@ h3 {
 }
 
 /* ------------------------------------------------------------
+   CADRE DE LA CARTE
+   Chaque design donne sa taille au cadre (sa classe : hauteur minimale,
+   angles). L'aperçu, puis le plan Google une fois chargé, le remplissent
+   entièrement : sans cela, le plan gardait la taille par défaut d'un
+   cadre de navigateur (300 × 150 px), collé dans un coin.
+   Les trois templates d'origine fixent déjà la hauteur de leur plan
+   (.infos__map iframe, .pinfos__map iframe) : leurs règles, plus précises,
+   l'emportent et rien ne change pour eux.
+   ------------------------------------------------------------ */
+.cartegoogle {
+  display: grid;
+}
+.cartegoogle > .cartepreview,
+.cartegoogle > .cartegoogle__plan {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.cartegoogle__plan {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  border: 0;
+}
+
+/* ------------------------------------------------------------
    APERÇU DE CARTE (avant chargement de Google)
    Partagé par les 3 templates : les couleurs sont donc lues avec des
    chaînes de repli, Prestige ne nommant pas ses variables pareil.
