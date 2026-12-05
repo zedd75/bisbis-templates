@@ -69,6 +69,25 @@ describe("appliquerImages", () => {
     expect([config.hero.image, config.apropos.image]).toEqual(["", ""]);
   });
 
+  it("Prestige : pose les emplacements que la config declare, ignore les autres", () => {
+    const config = { template: "prestige", images: { hero: "", carrousel1: "", galerie: [] } };
+    const c = appliquerImages(config, { carrousel1: "https://x/1.jpg", "cadrage.carrousel1": "40% 60%", inconnu: "https://x/i.jpg", galerie: "https://x/g.jpg" });
+    expect(c.images.carrousel1).toBe("https://x/1.jpg");
+    expect(c.cadrages.carrousel1).toBe("40% 60%");
+    expect(c.images).not.toHaveProperty("inconnu");
+    expect(c.images.galerie).toEqual([]);
+  });
+
+  it("la demo Clos Vermeil recoit ses seize emplacements depuis le back-office", async () => {
+    const { default: config } = await import("../config/clos-vermeil.config.js");
+    const ids = Object.keys(config.images).filter((k) => k !== "galerie");
+    expect(ids).toHaveLength(15);
+    const images = Object.fromEntries(ids.map((id) => [id, `https://x/${id}.jpg`]));
+    const c = appliquerImages(config, images);
+    for (const id of ids) expect(c.images[id]).toBe(`https://x/${id}.jpg`);
+    expect(ids.every((id) => config.images[id] === "")).toBe(true);
+  });
+
   it("pose le point de cadrage d'une image, et seulement s'il est bien forme", () => {
     const base = { template: "essentiel", hero: {}, apropos: {} };
     const c = appliquerImages(base, { hero: "https://x/h.jpg", "cadrage.hero": "30% 20%", apropos: "https://x/a.jpg", "cadrage.apropos": "url(x)" });

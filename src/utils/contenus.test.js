@@ -2,7 +2,7 @@
 // n'affiche que ce qui est sur : un lien dangereux ou une annonce perimee ne
 // doit jamais apparaitre.
 import { describe, it, expect } from "vitest";
-import { annonceAffichee, boutonsAffiches, appliquerContenus, dateDuJour } from "./contenus.js";
+import { annonceAffichee, boutonsAffiches, appliquerContenus, dateDuJour, privatisationAffichee, faqAffichee, presseAffichee, cuveesAffichees } from "./contenus.js";
 
 const JOUR = "2026-12-20";
 
@@ -89,5 +89,42 @@ describe("application a la config", () => {
 describe("date du jour", () => {
   it("au format AAAA-MM-JJ, en heure locale", () => {
     expect(dateDuJour(new Date(2026, 0, 5, 23, 30))).toBe("2026-01-05");
+  });
+});
+
+describe("blocs du design Prestige : privatisation, questions, presse, cave", () => {
+  it("privatisation : seuls les espaces nommes, et un email valide", () => {
+    const p = privatisationAffichee({ privatisation: {
+      intro: "  Pour vos événements. ", salon1nom: "Le salon", salon1capacite: "14 convives", salon1texte: "Sous les voûtes.",
+      salon2capacite: "70 debout", email: "pas-un-email",
+    } });
+    expect(p.intro).toBe("Pour vos événements.");
+    expect(p.salons).toEqual([{ nom: "Le salon", capacite: "14 convives", texte: "Sous les voûtes." }]);
+    expect(p.email).toBe("");
+    expect(privatisationAffichee({ privatisation: { email: "a@b.fr" } }).email).toBe("a@b.fr");
+    expect(privatisationAffichee({})).toBeNull();
+  });
+
+  it("questions frequentes : une question sans reponse, ou l'inverse, n'est pas affichee", () => {
+    expect(faqAffichee({ faq: { question1: "Réserver ?", reponse1: "Conseillé.", question2: "Seule", reponse3: "Seule" } }))
+      .toEqual([{ question: "Réserver ?", reponse: "Conseillé." }]);
+    expect(faqAffichee({ faq: {} })).toEqual([]);
+  });
+
+  it("presse : une citation sans texte n'est pas affichee, la source est facultative", () => {
+    expect(presseAffichee({ presse: { citation1: "Superbe.", source2: "Le Guide", citation3: "Parfait.", source3: "Le Journal" } }))
+      .toEqual([{ citation: "Superbe.", source: "" }, { citation: "Parfait.", source: "Le Journal" }]);
+  });
+
+  it("cave : seules les cuvees nommees", () => {
+    expect(cuveesAffichees({ cave: { cuvee1nom: "Savennières", cuvee1millesime: "2019", cuvee2millesime: "2018" } }))
+      .toEqual([{ millesime: "2019", nom: "Savennières", region: "", prix: "" }]);
+  });
+
+  it("une fonctionnalite coupee masque son bloc", () => {
+    const contenus = { faq: { question1: "Q", reponse1: "R" }, cave: { cuvee1nom: "X" } };
+    const c = appliquerContenus({ sections: { faq: false, cave: true } }, contenus, JOUR);
+    expect(c.faq).toEqual([]);
+    expect(c.cuvees).toHaveLength(1);
   });
 });

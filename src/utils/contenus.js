@@ -48,6 +48,47 @@ export function boutonsAffiches(contenus) {
     .filter((b) => b.url);
 }
 
+// --- Blocs du design Prestige (privatisation, questions, presse, cave) ----
+// Des emplacements numerotes : on ne garde que ceux qui sont complets.
+const texte = (v, max = 500) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const bloc = (contenus, cle) => (objet(contenus) && objet(contenus[cle]) ? contenus[cle] : null);
+const numeros = (n) => Array.from({ length: n }, (_, i) => i + 1);
+
+export function privatisationAffichee(contenus) {
+  const p = bloc(contenus, "privatisation");
+  if (!p) return null;
+  const salons = numeros(2)
+    .map((i) => ({ nom: texte(p[`salon${i}nom`], 60), capacite: texte(p[`salon${i}capacite`], 60), texte: texte(p[`salon${i}texte`], 400) }))
+    .filter((s) => s.nom);
+  const email = texte(p.email, 120);
+  return { intro: texte(p.intro, 300), salons, email: EMAIL.test(email) ? email : "" };
+}
+
+export function faqAffichee(contenus) {
+  const f = bloc(contenus, "faq") || {};
+  return numeros(6)
+    .map((i) => ({ question: texte(f[`question${i}`], 140), reponse: texte(f[`reponse${i}`]) }))
+    .filter((q) => q.question && q.reponse);
+}
+
+export function presseAffichee(contenus) {
+  const p = bloc(contenus, "presse") || {};
+  return numeros(3)
+    .map((i) => ({ citation: texte(p[`citation${i}`], 220), source: texte(p[`source${i}`], 60) }))
+    .filter((c) => c.citation);
+}
+
+export function cuveesAffichees(contenus) {
+  const c = bloc(contenus, "cave") || {};
+  return numeros(3)
+    .map((i) => ({
+      millesime: texte(c[`cuvee${i}millesime`], 12), nom: texte(c[`cuvee${i}nom`], 60),
+      region: texte(c[`cuvee${i}region`], 60), prix: texte(c[`cuvee${i}prix`], 40),
+    }))
+    .filter((v) => v.nom);
+}
+
 // Absent ou illisible (base ancienne, erreur reseau) : la config reste telle
 // quelle, avec ses valeurs par defaut.
 export function appliquerContenus(config, contenus, aujourdHui = dateDuJour()) {
@@ -56,5 +97,9 @@ export function appliquerContenus(config, contenus, aujourdHui = dateDuJour()) {
     ...config,
     annonce: capaciteActive(config, "annonce") ? annonceAffichee(contenus, aujourdHui) : null,
     boutons: capaciteActive(config, "actions") ? boutonsAffiches(contenus) : [],
+    privatisation: capaciteActive(config, "privatisation") ? privatisationAffichee(contenus) : null,
+    faq: capaciteActive(config, "faq") ? faqAffichee(contenus) : [],
+    presse: capaciteActive(config, "presse") ? presseAffichee(contenus) : [],
+    cuvees: capaciteActive(config, "cave") ? cuveesAffichees(contenus) : [],
   };
 }

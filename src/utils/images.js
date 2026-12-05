@@ -21,12 +21,21 @@ export function appliquerImages(config, images) {
   if (v("logo")) out = { ...out, logo: v("logo") };
 
   if (config.template === "prestige") {
+    // Les emplacements sont ceux que la config du site declare dans
+    // `images` (hero, story1, story2 pour Le Doric ; carrousel, saison,
+    // cave… pour un autre design). Une cle inconnue du site est ignoree.
     const maj = {};
-    for (const id of ["hero", "story1", "story2"]) {
+    const cadrages = {};
+    for (const id of Object.keys(config.images || {})) {
+      if (id === "galerie") continue;
       if (v(id)) maj[id] = v(id);
+      if (v(id) && cadrage(id)) cadrages[id] = cadrage(id);
     }
     if (Object.keys(maj).length) {
       out = { ...out, images: { ...out.images, ...maj } };
+    }
+    if (Object.keys(cadrages).length) {
+      out = { ...out, cadrages: { ...out.cadrages, ...cadrages } };
     }
     return out;
   }
