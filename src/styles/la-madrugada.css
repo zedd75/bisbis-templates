@@ -449,10 +449,11 @@
 }
 .lm-panneau--piste h3 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); margin: 10px 0 18px; color: #f4e7cf; }
 
-/* La bande de photos : des affiches collées de travers, qui défilent. */
+/* La bande de photos : des affiches collées de travers, qui défilent sans
+   jamais s'arrêter, même au survol (choix d'Omar, 5/12). Seule exception :
+   qui demande moins d'animations à son appareil la voit immobile. */
 .lm-bande-photos { position: relative; overflow: hidden; padding: clamp(70px, 9vw, 120px) 0; background: var(--lm-cromo); color: var(--lm-sur-aplat); }
 .lm-bande-photos__piste { display: flex; width: max-content; animation: lm-defile 70s linear infinite; }
-.lm-bande-photos:hover .lm-bande-photos__piste { animation-play-state: paused; }
 .lm-bande-photos__suite { display: flex; flex: none; gap: clamp(18px, 2.4vw, 34px); padding-right: clamp(18px, 2.4vw, 34px); }
 .lm-bande-photos li { width: clamp(180px, 21vw, 300px); flex: none; background: #f4e7cf; padding: 10px 10px 34px; box-shadow: 0 24px 40px -24px rgba(0, 0, 0, .6); transform: rotate(-2.5deg); }
 .lm-bande-photos li:nth-child(even) { transform: rotate(2deg) translateY(18px); }
