@@ -124,14 +124,14 @@
 @keyframes cv-dore { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 .cv-carrousel { position: relative; width: min(100% - 2 * var(--cv-marge), 1320px); margin: 0 auto; }
-/* La photo tient dans l'écran : 16:9, mais jamais plus haute que la
-   fenêtre moins l'en-tête collant (125 px) et une petite marge. Réglage
-   du 5/12 : en 16:9 pur, trop grande (les flèches sortaient de
-   l'écran) ; à « fenêtre - 240 px », trop petite. Juste milieu : 630 px de
-   haut sur un portable de 790 px (au lieu de 704 puis 550). */
+/* 16:9 au plus, et jamais plus haute que la fenêtre moins 115 px. Réglé
+   à l'œil le 5/12 : en 16:9 pur, un peu trop grande ; à « fenêtre - 240 px »
+   puis « - 160 px », trop petite. Sur un portable de 790 px : 675 px de haut
+   (à l'origine 704). Les flèches, au milieu de la photo, restent visibles
+   sous l'en-tête collant. */
 .cv-carrousel__vues {
   position: relative; overflow: hidden; min-height: 320px;
-  height: min(calc((100vw - 2 * var(--cv-marge)) * 9 / 16), calc(100svh - 160px), 742px);
+  height: min(calc((100vw - 2 * var(--cv-marge)) * 9 / 16), calc(100svh - 115px), 742px);
   background: color-mix(in srgb, var(--cv-encre) 6%, var(--cv-papier));
 }
 .cv-carrousel__vue { position: absolute; inset: 0; opacity: 0 !important; transform: scale(1.04); transition: opacity 1.1s var(--cv-sortie), transform 8s linear; }
