@@ -9,7 +9,7 @@ import * as signature from "../../scripts/modeles/signature.mjs";
 import * as prestige from "../../scripts/modeles/prestige.mjs";
 import { mapsEmbed } from "../../scripts/modeles/commun.mjs";
 
-const DEMOS = ["client.config.js", "casa-palma.config.js", "le-doric.config.js", "mords.config.js", "relais-n7.config.js", "bonne-pate.config.js", "bien-servi.config.js", "clos-vermeil.config.js", "la-madrugada.config.js"];
+const DEMOS = ["client.config.js", "casa-palma.config.js", "le-doric.config.js", "mords.config.js", "relais-n7.config.js", "bonne-pate.config.js", "bien-servi.config.js", "clos-vermeil.config.js", "la-madrugada.config.js", "le-vaisselier.config.js"];
 const MODELES = { essentiel, signature, prestige };
 const donnees = {
   nom: "Chez Essai", slug: "chez-essai", restaurantId: "chez-essai", slogan: "Slogan",
