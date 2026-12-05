@@ -311,7 +311,7 @@ const config = {
         choisir: "Choisir la photo",
         legendes: [
           "La salle, un soir de semaine",
-          "Tacos al pastor, tranchés à la broche",
+          "La bavette, saisie à la plancha",
           "Le comptoir : quarante mezcals",
           "Tout se partage, au milieu de la table",
           "Vendredi et samedi, la piste dès 22 h",
@@ -456,7 +456,7 @@ const config = {
         choisir: "Choose a photo",
         legendes: [
           "The dining room on a weeknight",
-          "Tacos al pastor, carved from the spit",
+          "Skirt steak, seared on the plancha",
           "The bar: forty mezcals",
           "Everything is shared, in the middle of the table",
           "Friday and Saturday, dancing from 10 pm",
