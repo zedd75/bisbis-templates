@@ -14,6 +14,7 @@ import useImageChargee from "../hooks/useImageChargee.js";
 import { fondCss } from "../utils/chargementImage.js";
 import { lienReservation } from "../utils/reservation.js";
 import { capaciteActive } from "../utils/capacites.js";
+import { pagePrivatiser } from "../utils/contenus.js";
 import { servicesHoraires } from "../utils/horaires.js";
 import { modeOppose } from "../utils/theme.js";
 import CarteGoogle from "../components/shared/CarteGoogle.jsx";
@@ -577,8 +578,12 @@ function Pied({ config, t }) {
   );
 }
 
-function PageSi({ actif, children }) {
+// `attente` : les données dont dépend la page sont encore en route (lien
+// direct, rechargement). Rien n’est affiché un instant, au lieu de renvoyer
+// le visiteur à l’accueil avant de savoir si la page existe.
+function PageSi({ actif, attente = false, children }) {
   const { search } = useLocation();
+  if (attente) return null;
   return actif ? children : <Navigate to={{ pathname: "/", search }} replace />;
 }
 
@@ -613,7 +618,7 @@ function Site({ config, mode, onChangerTheme }) {
           <Route path="/cave" element={<PageSi actif={capaciteActive(config, "cave")}><Cave config={config} t={t} /></PageSi>} />
           <Route path="/maison" element={<PageSi actif={capaciteActive(config, "apropos")}><Maison config={config} t={t} /></PageSi>} />
           <Route path="/galerie" element={<PageSi actif={capaciteActive(config, "galerie")}><Galerie config={config} t={t} /></PageSi>} />
-          <Route path="/privatiser" element={<PageSi actif={capaciteActive(config, "privatisation") && Boolean(config.privatisation)}><Privatiser config={config} t={t} /></PageSi>} />
+          <Route path="/privatiser" element={<PageSi actif={pagePrivatiser(config) === "afficher"} attente={pagePrivatiser(config) === "attendre"}><Privatiser config={config} t={t} /></PageSi>} />
           <Route path="/infos" element={<Infos config={config} t={t} />} />
           <Route path="*" element={<PageSi actif={false} />} />
         </Routes>

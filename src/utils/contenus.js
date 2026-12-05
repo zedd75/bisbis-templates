@@ -90,8 +90,11 @@ export function cuveesAffichees(contenus) {
 }
 
 // Absent ou illisible (base ancienne, erreur reseau) : la config reste telle
-// quelle, avec ses valeurs par defaut.
+// quelle, avec ses valeurs par defaut. `undefined` = lecture encore en route :
+// on le signale, pour qu'une page qui depend des blocs attende au lieu de
+// conclure trop tot qu'ils n'existent pas.
 export function appliquerContenus(config, contenus, aujourdHui = dateDuJour()) {
+  if (contenus === undefined) return { ...config, contenusEnAttente: true };
   if (!objet(contenus)) return config;
   return {
     ...config,
@@ -102,4 +105,14 @@ export function appliquerContenus(config, contenus, aujourdHui = dateDuJour()) {
     presse: capaciteActive(config, "presse") ? presseAffichee(contenus) : [],
     cuvees: capaciteActive(config, "cave") ? cuveesAffichees(contenus) : [],
   };
+}
+
+// Page Privatiser (design Prestige) : elle n'existe que si l'admin laisse la
+// fonctionnalite et que le restaurant a decrit au moins un espace. Ouverte par
+// un lien direct, elle s'affiche AVANT l'arrivee des blocs : elle attend
+// alors, sinon le visiteur serait renvoye a l'accueil a tort.
+export function pagePrivatiser(config) {
+  if (!capaciteActive(config, "privatisation")) return "renvoyer";
+  if (config?.privatisation) return "afficher";
+  return config?.contenusEnAttente ? "attendre" : "renvoyer";
 }

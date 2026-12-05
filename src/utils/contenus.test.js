@@ -2,7 +2,7 @@
 // n'affiche que ce qui est sur : un lien dangereux ou une annonce perimee ne
 // doit jamais apparaitre.
 import { describe, it, expect } from "vitest";
-import { annonceAffichee, boutonsAffiches, appliquerContenus, dateDuJour, privatisationAffichee, faqAffichee, presseAffichee, cuveesAffichees } from "./contenus.js";
+import { annonceAffichee, boutonsAffiches, appliquerContenus, dateDuJour, privatisationAffichee, faqAffichee, presseAffichee, cuveesAffichees, pagePrivatiser } from "./contenus.js";
 
 const JOUR = "2026-12-20";
 
@@ -126,5 +126,33 @@ describe("blocs du design Prestige : privatisation, questions, presse, cave", ()
     const c = appliquerContenus({ sections: { faq: false, cave: true } }, contenus, JOUR);
     expect(c.faq).toEqual([]);
     expect(c.cuvees).toHaveLength(1);
+  });
+});
+
+// Lien direct ou rechargement de /privatiser : les blocs arrivent APRES le
+// premier affichage. Tant qu'ils sont en route, la page attend au lieu de
+// renvoyer le visiteur a l'accueil (defaut constate en production le 5/12).
+describe("page Privatiser", () => {
+  const config = { sections: {}, privatisation: null };
+
+  it("blocs en cours de chargement : la page attend, pas de renvoi", () => {
+    const c = appliquerContenus(config, undefined, JOUR);
+    expect(c.contenusEnAttente).toBe(true);
+    expect(pagePrivatiser(c)).toBe("attendre");
+  });
+
+  it("blocs charges avec des espaces : la page s'affiche", () => {
+    const c = appliquerContenus(config, { privatisation: { salon1nom: "Le salon" } }, JOUR);
+    expect(pagePrivatiser(c)).toBe("afficher");
+  });
+
+  it("blocs charges sans privatisation, ou lecture en erreur : renvoi a l'accueil", () => {
+    expect(pagePrivatiser(appliquerContenus(config, {}, JOUR))).toBe("renvoyer");
+    expect(pagePrivatiser(appliquerContenus(config, null, JOUR))).toBe("renvoyer");
+  });
+
+  it("fonctionnalite coupee : renvoi, meme pendant le chargement", () => {
+    const coupee = appliquerContenus({ ...config, sections: { privatisation: false } }, undefined, JOUR);
+    expect(pagePrivatiser(coupee)).toBe("renvoyer");
   });
 });
